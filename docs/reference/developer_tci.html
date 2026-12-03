@@ -63,7 +63,7 @@
 <span>  .abortcall <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sys.parent.html" class="external-link">sys.call</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">tci_formula</span><span class="op">(</span><span class="va">form</span>, <span class="va">m</span>, <span class="va">n</span>, <span class="va">nms</span>, extra_vars <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">.abortcall</span><span class="op">)</span></span>
+<span><span class="fu">tci_formula</span><span class="op">(</span><span class="va">form</span>, <span class="va">m</span>, <span class="va">n</span>, <span class="va">nms</span>, data <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">.abortcall</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">tci_zerolen</span><span class="op">(</span><span class="va">n</span>, use <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -118,8 +118,8 @@ But specifying <code>TRUE</code> when the relevant names are not unique will res
 <dd><p>a number giving the margin; set to <code>0</code> for dimensionless vectors.</p></dd>
 
 
-<dt id="arg-extra-vars">extra_vars<a class="anchor" aria-label="anchor" href="#arg-extra-vars"></a></dt>
-<dd><p>extra variables that the formula can have access to.</p></dd>
+<dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
+<dd><p>a <code>data.frame</code> for additional variables that the formula can evaluate.</p></dd>
 
 </dl></div>
     <div class="section level2">

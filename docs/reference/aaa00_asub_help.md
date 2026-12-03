@@ -15,17 +15,14 @@ performance.
 Some nice properties of these functions include, but are not limited to,
 the following:
 
-1.  Performing dimensional subset operations on an array using `[` and
-    `[<-`, requires a-priori knowledge on the number of dimensions the
-    array has;  
-    The 'asub' functions work on any arbitrary dimensions without
-    requiring such prior knowledge.
+1.  Programmatic sub-set operations on arrays without wasteful use of
+    [`do.call()`](https://rdrr.io/r/base/do.call.html).
 
-2.  The `[` and `[<-` operators use different rule-sets for different
-    data.frame-like types (data.frames, data.tables, tibbles,
-    tidytables, etc.);  
-    The 'asub' functions use the same rule-sets for the different
-    data.frame-like types.
+2.  The `[` and `[<-` operators use different syntax- and modification
+    semantics rule-sets for different data.frame-like types
+    (data.frames, data.tables, tibbles, tidytables, etc.);  
+    The 'asub' functions use the same consistent rule-sets for the
+    different data.frame-like types.
 
 3.  Unlike the `[` and `[<-` operators, the 'asub' functions will
     operate on duplicate names (not just the first match), use
@@ -138,57 +135,6 @@ provided:
 - Computing indices:  
   [idx_by](https://tony-aw.github.io/asub/reference/idx_by.md) to
   compute grouped indices.  
-    
-
-## Properties Details
-
-The alternative sub-setting methods and functions provided by 'asub'
-have the following properties:
-
-- **Programmatically friendly**:
-
-  - Unlike base `[`, it's not required to know the number of dimensions
-    of an array a-priori, to perform subset-operations on an array.
-
-  - Missing arguments can be filled with `NULL`, instead of using dark
-    magic like `base::quote(expr = )`.
-
-  - No Non-standard evaluation.
-
-  - Functions are pipe-friendly.
-
-  - No (silent) vector recycling.
-
-  - Extracting and removing subsets uses the same syntax.
-
-- **Class consistent**:
-
-  - sub-setting of multi-dimensional objects by specifying dimensions
-    (i.e. rows, columns, ...) use `drop = FALSE`.  
-    So matrix in, matrix out.
-
-  - The methods deliver the same results for data.frames, data.tables,
-    tibbles, and tidytables.  
-    No longer does one have to re-learn the different brackets-based
-    sub-setting rules for different types of data.frame-like objects.  
-    Powered by the subclass agnostic 'C'-code from 'collapse' and
-    'data.table'.
-
-- **Careful handling of names**:
-
-  - Sub-setting an object by index names returns ALL matches with the
-    given names, not just the first.
-
-  - Data.frame-like objects are forced to have unique column names.
-
-- **Concise function and argument names**.
-
-- **Performance & Energy aware**:  
-  Despite the many checks performed, the functions are kept reasonably
-  speedy, through the use of the 'Rcpp', 'collapse', and 'data.table'
-  R-packages.  
-  The functions were also made to be as memory efficient as reasonably
-  possible, to lower the carbon footprint of this package.  
     
 
 ## References

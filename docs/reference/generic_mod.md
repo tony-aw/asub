@@ -94,355 +94,97 @@ other.
 ## Examples
 
 ``` r
-# atomic objects ====
 
-gen_mat <- function() {
-  obj <- matrix(1:16, ncol = 4)
-  colnames(obj) <- c("a", "b", "c", "a")
-  return(obj)
-}
 
-obj <- obj2 <- gen_mat()
-print(obj)
-#>      a b  c  a
-#> [1,] 1 5  9 13
-#> [2,] 2 6 10 14
-#> [3,] 3 7 11 15
-#> [4,] 4 8 12 16
-
-ss_mod(obj, n(1:3), 1:ndim(obj), rp = -1:-9)
-print(obj2)
-#>      a b  c  a
-#> [1,] 1 5  9 13
-#> [2,] 2 6 10 14
-#> [3,] 3 7 11 15
-#> [4,] 4 8 12 16
-# above is like x[1:3, 1:3] <- -1:-9
-
-obj <- obj2 <- gen_mat()
-obj
-#>      a b  c  a
-#> [1,] 1 5  9 13
-#> [2,] 2 6 10 14
-#> [3,] 3 7 11 15
-#> [4,] 4 8 12 16
-
-ss_mod(obj, n("a"), 2L, rp = cbind(-1:-4, -5:-8))
-print(obj2)
-#>      a b  c  a
-#> [1,] 1 5  9 13
-#> [2,] 2 6 10 14
-#> [3,] 3 7 11 15
-#> [4,] 4 8 12 16
-# above is like x[, "a"] <- cbind(-1:-4, -5:-8)
-
-obj <- obj2 <- gen_mat()
-obj
-#>      a b  c  a
-#> [1,] 1 5  9 13
-#> [2,] 2 6 10 14
-#> [3,] 3 7 11 15
-#> [4,] 4 8 12 16
-
-ss_mod(obj, n(1:3), 1:ndim(obj), tf = \(x) -x)
-print(obj2)
-#>      a b  c  a
-#> [1,] 1 5  9 13
-#> [2,] 2 6 10 14
-#> [3,] 3 7 11 15
-#> [4,] 4 8 12 16
-# above is like x[1:3, 1:3] <- -1 * x[1:3, 1:3]
-
-obj <- obj2 <- gen_mat()
-obj
-#>      a b  c  a
-#> [1,] 1 5  9 13
-#> [2,] 2 6 10 14
-#> [3,] 3 7 11 15
-#> [4,] 4 8 12 16
-
-ss_mod(obj, "a", 2L, tf = \(x) -x)
-obj2
-#>      a b  c  a
-#> [1,] 1 5  9 13
-#> [2,] 2 6 10 14
-#> [3,] 3 7 11 15
-#> [4,] 4 8 12 16
-# above is like x[, "a"] <- -1 * x[, "a"]
-
+# array ====
 
 gen_array <- function() {
-  as.mutatomic(array(1:64, c(4,4,3)))
+  array(1:24, dim = 4:2, dimnames = list(month.abb[1:4], NULL, NULL))
 }
-obj <- obj2 <- gen_array()
-obj
+
+obj <- gen_array()
+# obj[1:3, , 1] <- (obj[1:3, , 1])^2:
+ss_mod(obj, n(1:3, 1), c(1, 3), tf = \(x) x^2)
+print(obj)
 #> , , 1
 #> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,]    1    5    9   13
-#> [2,]    2    6   10   14
-#> [3,]    3    7   11   15
-#> [4,]    4    8   12   16
+#>     [,1] [,2] [,3]
+#> Jan    1   25   81
+#> Feb    4   36  100
+#> Mar    9   49  121
+#> Apr    4    8   12
 #> 
 #> , , 2
 #> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,]   17   21   25   29
-#> [2,]   18   22   26   30
-#> [3,]   19   23   27   31
-#> [4,]   20   24   28   32
+#>     [,1] [,2] [,3]
+#> Jan   13   17   21
+#> Feb   14   18   22
+#> Mar   15   19   23
+#> Apr   16   20   24
 #> 
-#> , , 3
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,]   33   37   41   45
-#> [2,]   34   38   42   46
-#> [3,]   35   39   43   47
-#> [4,]   36   40   44   48
-#> 
-#> mutatomic 
-#> typeof:  integer 
 
-ss_mod(obj, n(1:3, 1:2, c(1, 3)), 1:3, rp = -1:-12)
-print(obj2)
+obj <- gen_array()
+# obj[1:2, 1:2, 1:2] <- -1000:
+ss_mod(obj, 1:2, rp = -1000)
+print(obj)
 #> , , 1
 #> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,]    1    5    9   13
-#> [2,]    2    6   10   14
-#> [3,]    3    7   11   15
-#> [4,]    4    8   12   16
+#>      [,1]  [,2] [,3]
+#> Jan -1000 -1000    9
+#> Feb -1000 -1000   10
+#> Mar     3     7   11
+#> Apr     4     8   12
 #> 
 #> , , 2
 #> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,]   17   21   25   29
-#> [2,]   18   22   26   30
-#> [3,]   19   23   27   31
-#> [4,]   20   24   28   32
+#>      [,1]  [,2] [,3]
+#> Jan -1000 -1000   21
+#> Feb -1000 -1000   22
+#> Mar    15    19   23
+#> Apr    16    20   24
 #> 
-#> , , 3
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,]   33   37   41   45
-#> [2,]   34   38   42   46
-#> [3,]   35   39   43   47
-#> [4,]   36   40   44   48
-#> 
-#> mutatomic 
-#> typeof:  integer 
-# above is like x[1:3, , 1:2] <- -1:-12
 
 
-
-#############################################################################
-
-
-# lists ====
-
-obj <- list(a = 1:10, b = letters[1:11], c = 11:20)
+obj <- gen_array()
+# obj[dim(obj)[1] - 1, dim(obj)[2] - 1, dim(obj)[3] -1] <- -1000:
+ss_mod(obj, ~ .N - 1, rp = -1000)
 print(obj)
-#> $a
-#>  [1]  1  2  3  4  5  6  7  8  9 10
+#> , , 1
 #> 
-#> $b
-#>  [1] "a" "b" "c" "d" "e" "f" "g" "h" "i" "j" "k"
+#>     [,1]  [,2] [,3]
+#> Jan    1     5    9
+#> Feb    2     6   10
+#> Mar    3 -1000   11
+#> Apr    4     8   12
 #> 
-#> $c
-#>  [1] 11 12 13 14 15 16 17 18 19 20
+#> , , 2
 #> 
-ii_mod(obj, "a", rp = list(1L))
-print(obj)
-#> $a
-#> [1] 1
+#>     [,1] [,2] [,3]
+#> Jan   13   17   21
+#> Feb   14   18   22
+#> Mar   15   19   23
+#> Apr   16   20   24
 #> 
-#> $b
-#>  [1] "a" "b" "c" "d" "e" "f" "g" "h" "i" "j" "k"
-#> 
-#> $c
-#>  [1] 11 12 13 14 15 16 17 18 19 20
-#> 
-# above is equivalent to  obj[["a"]] <- 1L; obj
 
-obj <- list(a = 1:10, b = letters[1:11], c = 11:20)
-ii_mod(obj, is.numeric, rp = list(-1:-10, -11:-20))
-print(obj)
-#> $a
-#>  [1]  -1  -2  -3  -4  -5  -6  -7  -8  -9 -10
-#> 
-#> $b
-#>  [1] "a" "b" "c" "d" "e" "f" "g" "h" "i" "j" "k"
-#> 
-#> $c
-#>  [1] -11 -12 -13 -14 -15 -16 -17 -18 -19 -20
-#> 
-# above is equivalent to  obj[which(sapply(obj, is.numeric))] <- list(-1:-10, -11:-20); obj
 
-obj <- rbind(
-  lapply(1:4, \(x)sample(c(TRUE, FALSE, NA))),
-  lapply(1:4, \(x)sample(1:10)),
-  lapply(1:4, \(x)rnorm(10)),
-  lapply(1:4, \(x)sample(letters))
+# data.table ====
+obj <- data.table::data.table(
+  a = 1:10, b = letters[1:10], c = 11:20, d = factor(letters[1:10])
 )
-colnames(obj) <- c("a", "b", "c", "a")
+tt_mod(obj, ~ a < 5 & b != "a", is.numeric, tf = \(x) x^2)
 print(obj)
-#>      a            b            c            a           
-#> [1,] logical,3    logical,3    logical,3    logical,3   
-#> [2,] integer,10   integer,10   integer,10   integer,10  
-#> [3,] numeric,10   numeric,10   numeric,10   numeric,10  
-#> [4,] character,26 character,26 character,26 character,26
-ss_mod(obj, n(1:3), 1:ndim(obj),rp = n(-1))
-print(obj)
-#>      a            b            c            a           
-#> [1,] -1           -1           -1           logical,3   
-#> [2,] -1           -1           -1           integer,10  
-#> [3,] -1           -1           -1           numeric,10  
-#> [4,] character,26 character,26 character,26 character,26
-# above is equivalent to obj[1:3, 1:3] <- list(-1)
-ii_mod(obj, is.numeric, rp = n(-1))
-print(obj)
-#>      a            b            c            a           
-#> [1,] -1           -1           -1           logical,3   
-#> [2,] -1           -1           -1           -1          
-#> [3,] -1           -1           -1           -1          
-#> [4,] character,26 character,26 character,26 character,26
-# above is equivalent to obj[sapply(obj, is.numeric)] <- list(-1)
-ss_mod(obj, n("a"), 2L, rp = n(-1))
-print(obj)
-#>      a  b            c            a 
-#> [1,] -1 -1           -1           -1
-#> [2,] -1 -1           -1           -1
-#> [3,] -1 -1           -1           -1
-#> [4,] -1 character,26 character,26 -1
-# above is equivalent to
-# obj[, lapply(c("a", "a"), \(i) which(colnames(obj) == i)) |> unlist()] <- list(-1)
-
-
-obj <- array(as.list(1:64), c(4,4,3))
-print(obj)
-#> , , 1
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,] 1    5    9    13  
-#> [2,] 2    6    10   14  
-#> [3,] 3    7    11   15  
-#> [4,] 4    8    12   16  
-#> 
-#> , , 2
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,] 17   21   25   29  
-#> [2,] 18   22   26   30  
-#> [3,] 19   23   27   31  
-#> [4,] 20   24   28   32  
-#> 
-#> , , 3
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,] 33   37   41   45  
-#> [2,] 34   38   42   46  
-#> [3,] 35   39   43   47  
-#> [4,] 36   40   44   48  
-#> 
-ss_mod(obj, n(1:3, 1:2), c(1,3), rp = as.list(-1:-24))
-print(obj)
-#> , , 1
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,] -1   -4   -7   -10 
-#> [2,] -2   -5   -8   -11 
-#> [3,] -3   -6   -9   -12 
-#> [4,] 4    8    12   16  
-#> 
-#> , , 2
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,] -13  -16  -19  -22 
-#> [2,] -14  -17  -20  -23 
-#> [3,] -15  -18  -21  -24 
-#> [4,] 20   24   28   32  
-#> 
-#> , , 3
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,] 33   37   41   45  
-#> [2,] 34   38   42   46  
-#> [3,] 35   39   43   47  
-#> [4,] 36   40   44   48  
-#> 
-# above is equivalent to obj[1:3, , 1:2] <- as.list(-1:-24)
-
-obj <- array(as.list(1:64), c(4,4,3))
-ii_mod(obj, i = \(x) x <= 5, rp = as.list(-1:-5))
-print(obj)
-#> , , 1
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,] -1   -5   9    13  
-#> [2,] -2   6    10   14  
-#> [3,] -3   7    11   15  
-#> [4,] -4   8    12   16  
-#> 
-#> , , 2
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,] 17   21   25   29  
-#> [2,] 18   22   26   30  
-#> [3,] 19   23   27   31  
-#> [4,] 20   24   28   32  
-#> 
-#> , , 3
-#> 
-#>      [,1] [,2] [,3] [,4]
-#> [1,] 33   37   41   45  
-#> [2,] 34   38   42   46  
-#> [3,] 35   39   43   47  
-#> [4,] 36   40   44   48  
-#> 
-# above is equivalent to obj[sapply(onj, \(x) x <= 5)] <- as.list(-1:-5)
-
-
-#############################################################################
-
-# data.frame-like objects  - whole columns ====
-
-obj <- data.frame(a = 1:10, b = letters[1:10], c = 11:20, d = factor(letters[1:10]))
-str(obj) # notice that columns "a" and "c" are INTEGER (`int`)
-#> 'data.frame':    10 obs. of  4 variables:
-#>  $ a: int  1 2 3 4 5 6 7 8 9 10
-#>  $ b: chr  "a" "b" "c" "d" ...
-#>  $ c: int  11 12 13 14 15 16 17 18 19 20
-#>  $ d: Factor w/ 10 levels "a","b","c","d",..: 1 2 3 4 5 6 7 8 9 10
-tt_mod(
-  obj, col = is.numeric,
-  tf = sqrt
-)
-
-#############################################################################
-
-# data.frame-like objects  - partial columns ====
-
-obj <- data.frame(a = 1:10, b = letters[1:10], c = 11:20, d = factor(letters[1:10]))
-str(obj) # notice that columns "a" and "c" are INTEGER (`int`)
-#> 'data.frame':    10 obs. of  4 variables:
-#>  $ a: int  1 2 3 4 5 6 7 8 9 10
-#>  $ b: chr  "a" "b" "c" "d" ...
-#>  $ c: int  11 12 13 14 15 16 17 18 19 20
-#>  $ d: Factor w/ 10 levels "a","b","c","d",..: 1 2 3 4 5 6 7 8 9 10
-
-tt_mod(
-  obj, ~ (a > 2) & (c < 17), is.numeric,
-  tf = sqrt
-) 
-tt_mod(
-  obj, ~ (a > 2) & (c < 17), is.numeric,
-  tf = sqrt
-) 
-tt_mod(
-  obj, ~ (a > 2) & (c < 17), is.numeric,
-  tf = sqrt
-) 
-
+#>         a      b     c      d
+#>     <num> <char> <num> <fctr>
+#>  1:     1      a    11      a
+#>  2:     4      b   144      b
+#>  3:     9      c   169      c
+#>  4:    16      d   196      d
+#>  5:     5      e    15      e
+#>  6:     6      f    16      f
+#>  7:     7      g    17      g
+#>  8:     8      h    18      h
+#>  9:     9      i    19      i
+#> 10:    10      j    20      j
 
 
 ```

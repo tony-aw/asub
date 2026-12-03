@@ -354,24 +354,22 @@ array-like objects (including matrices and 1d vectors), and most types
 of data.frames, and may be more convenient alternatives to the
 <code>[</code> and <code>[&lt;-</code> operators, whilst maintaining
 similar performance.<br><br> Some nice properties of these functions
-include, but are not limited to, the following:<br><br> 1) Performing
-dimensional subset operations on an array using <code>[</code> and
-<code>[&lt;-</code>, requires a-priori knowledge on the number of
-dimensions the array has; <br> The ‘asub’ functions work on any
-arbitrary dimensions without requiring such prior knowledge.<br><br> 2)
-The <code>[</code> and <code>[&lt;-</code> operators use different
-rule-sets for different data.frame-like types (data.frames, data.tables,
-tibbles, tidytables, etc.); <br> The ‘asub’ functions use the same
-rule-sets for the different data.frame-like types.<br><br> 3) Unlike the
-<code>[</code> and <code>[&lt;-</code> operators, the ‘asub’ functions
-will operate on duplicate names (not just the first match), use
-consistent syntax for inverting indices, give an error for out-of-bounds
-indices, and support the use of advanced indices through
-formulas.<br><br> 4) The <code>[&lt;-</code> operator only supports
-native copy-on-modify semantics for most classes; <br> The ‘asub’
-functions provide explicit pass-by-reference semantics as well as R’s
-native semantics, and do so safely and memory efficiently.<br><br> 5)
-All of the functions provided by ‘asub’ are programmatically friendly
+include, but are not limited to, the following:<br><br> 1) Programmatic
+sub-set operations on arrays without wasteful use of
+<code>do.call()</code>.<br><br> 2) The <code>[</code> and
+<code>[&lt;-</code> operators use different syntax- and modification
+semantics rule-sets for different data.frame-like types (data.frames,
+data.tables, tibbles, tidytables, etc.); <br> The ‘asub’ functions use
+the same consistent rule-sets for the different data.frame-like
+types.<br><br> 3) Unlike the <code>[</code> and <code>[&lt;-</code>
+operators, the ‘asub’ functions will operate on duplicate names (not
+just the first match), use consistent syntax for inverting indices, give
+an error for out-of-bounds indices, and support the use of advanced
+indices through formulas.<br><br> 4) The <code>[&lt;-</code> operator
+only supports native copy-on-modify semantics for most classes; <br> The
+‘asub’ functions provide explicit pass-by-reference semantics as well as
+R’s native semantics, and do so safely and memory efficiently.<br><br>
+5) All of the functions provided by ‘asub’ are programmatically friendly
 (no Non-Standard Evaluation).</p>
 </p>
 <p> </p>
@@ -479,151 +477,61 @@ vectors, but for all types supported by ‘asub’.</p>
 <p> </p>
 </div>
 </div>
-<div id="arrays-sub-setting-unknown-number-of-dimensions" class="section level1">
-<h1>Arrays: sub-setting unknown number of dimensions</h1>
+<div id="arrays-programming" class="section level1">
+<h1>Arrays: Programming</h1>
 <div id="introduction-1" class="section level2">
 <h2>Introduction</h2>
-<p>In order to perform subset operations on some array <code>x</code>
-with the square brackets operator (<code>[</code>, <code>[&lt;-</code>),
-one needs to know how many dimensions it has. I.e.
-<code>x[i, j, k]</code> for a 3D array and <code>x[i, j, k, l]</code>
-for a 4D array. Using <code>x[i, j, k]</code> on an array with 4
-dimensions produces an error, since the number of indices or empty
-arguments does not conform to the number of dimensions. Thus if the
-number of dimensions of an array is not known a-priori, using
-<code>[</code> and <code>[&lt;-</code> becomes extremely convoluted.</p>
-<p>‘asub’ provides a set of methods for atomic and recursive arrays,
-which require no prior knowledge on the number of dimensions:</p>
-<ul>
-<li><code>ss_x</code> to extract subsets</li>
-<li><code>ss_mod</code> to modify an object using R’s native
-semantics</li>
-<li><code>ss_set</code> to modify an object by reference.</li>
-</ul>
-<p>These methods use the <code>s, use</code> argument pair to specify
-indices for subset operations.</p>
-<p> </p>
-</div>
-<div id="general-usage" class="section level2">
-<h2>General usage</h2>
-<p><code>s</code> and <code>use</code> must be specified as follows:</p>
-<ul>
-<li>The <code>s</code> argument must be a list, specifying the
-subscripts (i.e. dimensional indices).</li>
-<li>The <code>use</code> argument must be an integer vector, specifying
-the dimensions for which <code>s</code> holds. Negative integers will
-invert indices (i.e. select all indices for that dimension
-<em>except</em> the specified ones).</li>
-</ul>
-<p>To minimize keystrokes, ‘asub’ provides the <code>n()</code>
-function, which is short-hand for <code>list()</code>; <code>n()</code>
-<em>nests</em> multiple objects together, just like <code>c()</code>
-concatenates multiple objects together.</p>
-<p>Here’s an examples where <code>s</code> is given as a list (using
-<code>n()</code>), where we select rows <code>1:3</code> and
-<em>remove</em> columns <code>c(&quot;a&quot;, &quot;b&quot;)</code>:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co"># create array:</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">array</span>(</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="dv">1</span><span class="sc">:</span><span class="dv">27</span>, <span class="co"># data</span></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">dim =</span> <span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">4</span>,<span class="dv">3</span>),</span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="cn">NULL</span>, <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;b&quot;</span>), <span class="cn">NULL</span>)</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>)</span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a></span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co"># subset with base &#39;R&#39;:</span></span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">setdiff</span>(<span class="fu">dimnames</span>(x)[[<span class="dv">2</span>]], <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>)), , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a></span>
-<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co"># subset with &#39;asub&#39;:</span></span>
-<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co"># Note: s = n(1:3, c(&quot;a&quot;, &quot;b&quot;)), use = c(1, -2)</span></span>
-<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="fu">n</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>)), <span class="fu">c</span>(<span class="dv">1</span>, <span class="sc">-</span><span class="dv">2</span>))</span></code></pre></div>
-<p>In all <code>ss_</code> methods, the input variable (in this case
-“x”) is the first argument, <code>s</code> is the second argument, and
-<code>use</code> is the third argument.</p>
-<p> </p>
-</div>
-<div id="simplified-usage" class="section level2">
-<h2>Simplified usage</h2>
-<p>By default, <code>use = Inf</code>, which is equivalent to
-<code>use = 1:length(dim(x))</code>. Similarly, <code>use = -Inf</code>
-is equivalent to <code>use = -1:-length(dim(x))</code>, used for
-removing specified subscripts from all indices.</p>
-<p>If the subscripts are the same for all dimensions specified in
-<code>use</code>, <code>s</code> can also be given as an atomic
-vector.</p>
-<p>Examples where <code>s</code> can be given as a simple atomic vector,
-with the same array as before.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a></span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co"># specify rows 1:3:</span></span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, , , drop <span class="ot">=</span> <span class="cn">FALSE</span>] <span class="co"># base &#39;R&#39;</span></span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">1</span><span class="dt">L</span>) <span class="co"># asub</span></span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a></span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co"># specify ALL columns &quot;a&quot; and &quot;b&quot;:</span></span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>x[, <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>), \(i)<span class="fu">which</span>(<span class="fu">dimnames</span>(x)[[<span class="dv">2</span><span class="dt">L</span>]] <span class="sc">==</span> i)) <span class="sc">|&gt;</span> <span class="fu">unlist</span>(), , drop <span class="ot">=</span> <span class="cn">FALSE</span>] <span class="co"># base &#39;R&#39;</span></span>
-<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>), <span class="dv">2</span><span class="dt">L</span>) <span class="co"># asub</span></span>
-<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a></span>
-<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co"># specify subscripts 1:2 of all dimensions:</span></span>
-<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>] <span class="co"># base &#39;R&#39;</span></span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) <span class="co"># asub</span></span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a></span>
-<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co"># remove columns 1:2:</span></span>
-<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>x[, <span class="sc">-</span><span class="dv">1</span><span class="sc">:-</span><span class="dv">2</span>, , drop <span class="ot">=</span> <span class="cn">FALSE</span>] <span class="co"># base &#39;R&#39;</span></span>
-<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="sc">-</span><span class="dv">2</span><span class="dt">L</span>) <span class="co"># asub</span></span>
-<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a></span>
-<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co"># remove subscripts 1:2 of all dimensions:</span></span>
-<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>x[<span class="sc">-</span><span class="dv">1</span><span class="sc">:-</span><span class="dv">2</span>, <span class="sc">-</span><span class="dv">1</span><span class="sc">:-</span><span class="dv">2</span>, <span class="sc">-</span><span class="dv">1</span><span class="sc">:-</span><span class="dv">2</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>] <span class="co"># base &#39;R&#39;</span></span>
-<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="sc">-</span><span class="cn">Inf</span>) <span class="co"># asub</span></span></code></pre></div>
-<p>Notice that the methods from ‘asub’ are actually <em>shorter</em> to
-type than their base ‘R’ equivalents.</p>
-<p> </p>
-</div>
-<div id="advanced-indexing" class="section level2">
-<h2>Advanced Indexing</h2>
+<p>Programmatically performing sub-set operations on arrays in base ‘R’
+can be quite convoluted. ‘asub’ makes programmatically performing
+sub-set operations on arrays much more streamlined. Instead of giving a
+lengthy lecture, some straight examples are given here instead.</p>
 <p>Consider the following array:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="dv">1</span><span class="sc">:</span>(<span class="fu">prod</span>(<span class="dv">5</span><span class="sc">:</span><span class="dv">3</span>)), <span class="dv">5</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">list</span>(letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], month.abb[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]))</span></code></pre></div>
-<p>Extracting the first 2 elements of each dimension of this array is
-relatively easy in base ‘R’:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]</span></code></pre></div>
-<p>But suppose you wish to extract the <strong>last</strong> 2 elements
-of each dimension. In base ‘R’, you would have to do something like
-this:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="fu">dim</span>(x)[<span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span>, <span class="fu">dim</span>(x)[<span class="dv">1</span>]),</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">dim</span>(x)[<span class="dv">2</span>] <span class="sc">-</span> <span class="dv">1</span>, <span class="fu">dim</span>(x)[<span class="dv">2</span>]),</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">dim</span>(x)[<span class="dv">3</span>] <span class="sc">-</span> <span class="dv">1</span>, <span class="fu">dim</span>(x)[<span class="dv">3</span>]),</span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span></code></pre></div>
-<p>‘asub’ allows indexing by <strong>keywords</strong> via a formula,
-which allows one to do more advanced sub-setting operations. We can do
-the above operations using keywords in a few ways:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="sc">~</span> (.N<span class="dv">-1</span>)<span class="sc">:</span>.N)</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a></span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="sc">~</span> <span class="fu">.bi</span>(<span class="sc">-</span><span class="dv">2</span><span class="sc">:-</span><span class="dv">1</span>))</span></code></pre></div>
-<p>‘asub’ allows users to specify indices by using keywords in a
-formula, like just shown; the following keywords are available:</p>
-<ul>
-<li><code>.M</code>: the given margin/dimension; 0 if not relevant.</li>
-<li><code>.Nms</code>: the (dim)names at the given margin.</li>
-<li><code>.N</code>: the size of a given dimension (if <code>.M</code>
-is not 0) or else the length of <code>x</code>.</li>
-<li><code>.I</code>: equal to <code>seq_len(.N)</code>.</li>
-<li><code>.bi(...)</code>: a function to specify bilateral indices.</li>
-<li><code>.ptrn()</code>: a function to specify a recurring
-pattern.</li>
-</ul>
-<p> </p>
-<p>Let’s use keywords to select all sub-sets whose dimnames contains a
-“a”, “A”, “e” or “E”, and compare it to how to do it in base ‘R’:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">library</span>(stringi)</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="st">&quot;a|A|e|E&quot;</span></span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co"># in base R:</span></span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>x[<span class="fu">stri_detect</span>(<span class="fu">dimnames</span>(x)[[<span class="dv">1</span>]], <span class="at">regex =</span> p),</span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="fu">stri_detect</span>(<span class="fu">dimnames</span>(x)[[<span class="dv">2</span>]], <span class="at">regex =</span> p),</span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  <span class="fu">stri_detect</span>(<span class="fu">dimnames</span>(x)[[<span class="dv">3</span>]], <span class="at">regex =</span> p),</span>
-<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>  drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a></span>
-<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co"># using &#39;asub&#39;:</span></span>
-<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="sc">~</span> <span class="fu">stri_detect</span>(.Nms, <span class="at">regex =</span> p))</span></code></pre></div>
-<p>Keywords are available for vectors, arrays, and also data.frame-like
-objects.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="dv">1</span><span class="sc">:</span>(<span class="fu">prod</span>(<span class="dv">5</span><span class="sc">:</span><span class="dv">3</span>)), <span class="dv">5</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">list</span>(letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], month.abb[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]))</span></code></pre></div>
+<p>Let’s extract the first 2 elements of each dimension from the above
+array, and compare the base ‘R’ syntax with that of ‘asub’:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># base &#39;R&#39;:</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co"># &#39;asub&#39; (no need to know how many dimensions the array has!):</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<p>Let’s extract all elements <em>except</em> those with an “a” in their
+rownames, “A” in their colnames, and “Jan” in the dimnames of the third
+dimension; note that <code>n()</code> (which stands for “nest”) is
+short-hand for <code>list()</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># base &#39;R&#39;:</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>x[<span class="sc">!</span><span class="fu">dimnames</span>(x)[[<span class="dv">1</span><span class="dt">L</span>]] <span class="sc">%in%</span> <span class="st">&quot;a&quot;</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">dimnames</span>(x)[[<span class="dv">2</span><span class="dt">L</span>]] <span class="sc">%in%</span> <span class="st">&quot;A&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">dimnames</span>(x)[[<span class="dv">3</span><span class="dt">L</span>]] <span class="sc">%in%</span> <span class="st">&quot;Jan&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co"># &#39;asub&#39; (-Inf means: all except these elements):</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="fu">n</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;Jan&quot;</span>), <span class="sc">-</span><span class="cn">Inf</span>)</span></code></pre></div>
+<p>Let’s extract the <em>last</em> 2 elements of each dimension in the
+above array, and compare the base ‘R’ syntax with that of ‘asub’ -
+notice ‘asub’ allows using keywords to make your life easier:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># base &#39;R&#39;:</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="fu">dim</span>(x)[<span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span>, <span class="fu">dim</span>(x)[<span class="dv">1</span>]),</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">dim</span>(x)[<span class="dv">2</span>] <span class="sc">-</span> <span class="dv">1</span>, <span class="fu">dim</span>(x)[<span class="dv">2</span>]),</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">dim</span>(x)[<span class="dv">3</span>] <span class="sc">-</span> <span class="dv">1</span>, <span class="fu">dim</span>(x)[<span class="dv">3</span>]),</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co"># &#39;asub&#39; (no need to know how many dimensions the array has!):</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="sc">~</span> (.N<span class="dv">-1</span>)<span class="sc">:</span>.N) <span class="co"># formula allows using keywords</span></span></code></pre></div>
+<p>And finally, let’s extract all elements whose <code>dimnames</code>
+have an “a” or “e” in them:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">library</span>(stringi)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co"># base &#39;R&#39;:</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>x[<span class="fu">stri_detect</span>(<span class="fu">dimnames</span>(x)[[<span class="dv">1</span><span class="dt">L</span>]], <span class="at">regex =</span> <span class="st">&quot;a|e&quot;</span>, <span class="at">case_insensitive =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="fu">stri_detect</span>(<span class="fu">dimnames</span>(x)[[<span class="dv">2</span><span class="dt">L</span>]], <span class="at">regex =</span> <span class="st">&quot;a|e&quot;</span>, <span class="at">case_insensitive =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  <span class="fu">stri_detect</span>(<span class="fu">dimnames</span>(x)[[<span class="dv">3</span><span class="dt">L</span>]], <span class="at">regex =</span> <span class="st">&quot;a|e&quot;</span>, <span class="at">case_insensitive =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co"># &#39;asub&#39; (no need to know how many dimensions the array has!):</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="fu">ss_x</span>(x, <span class="sc">~</span> <span class="fu">stri_detect</span>(.Nms, <span class="at">regex =</span> <span class="st">&quot;a|e&quot;</span>, <span class="at">case_insensitive =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
+<p>Using ‘asub’ it’s not just shorter to write, but it also works for
+arrays of any dimensionality. It’s also about as fast as base ‘R’
+(though ‘asub’ does have a bit more overhead than base ‘R’).</p>
 <p> </p>
 </div>
 <div id="no-unnecessary-copies" class="section level2">
@@ -650,15 +558,15 @@ own rules regarding sub-set operations.</p>
 <p>Consider the following example, where values of the column “a” are
 being replaced with “XXX”, but only in the rows for which holds that
 column “b” is larger than 10:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>tinycodet<span class="sc">::</span><span class="fu">import_as</span>(.dpr <span class="sc">~</span> dplyr, <span class="at">deps =</span> <span class="st">&quot;tibble&quot;</span>)</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>y <span class="ot">&lt;-</span> .dpr<span class="sc">$</span><span class="fu">tibble</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>z <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">data.table</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a></span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>x[<span class="fu">with</span>(x, b <span class="sc">&gt;</span> <span class="dv">10</span>), <span class="st">&quot;a&quot;</span>] <span class="ot">&lt;-</span> <span class="st">&quot;XXX&quot;</span> <span class="co"># with base R</span></span>
-<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>y <span class="ot">&lt;-</span> .dpr<span class="sc">$</span><span class="fu">mutate</span>(y, <span class="at">a =</span> <span class="fu">ifelse</span>(b <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;XXX&quot;</span>, b)) <span class="co"># with tidyverse</span></span>
-<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>z[b <span class="sc">&gt;</span> <span class="dv">10</span>, a <span class="sc">:=</span> <span class="st">&quot;XXX&quot;</span>] <span class="co"># with data.table (fastverse/tinyverse)</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>tinycodet<span class="sc">::</span><span class="fu">import_as</span>(.dpr <span class="sc">~</span> dplyr, <span class="at">deps =</span> <span class="st">&quot;tibble&quot;</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>y <span class="ot">&lt;-</span> .dpr<span class="sc">$</span><span class="fu">tibble</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>z <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">data.table</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>x[<span class="fu">with</span>(x, b <span class="sc">&gt;</span> <span class="dv">10</span>), <span class="st">&quot;a&quot;</span>] <span class="ot">&lt;-</span> <span class="st">&quot;XXX&quot;</span> <span class="co"># with base R</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>y <span class="ot">&lt;-</span> .dpr<span class="sc">$</span><span class="fu">mutate</span>(y, <span class="at">a =</span> <span class="fu">ifelse</span>(b <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;XXX&quot;</span>, b)) <span class="co"># with tidyverse</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>z[b <span class="sc">&gt;</span> <span class="dv">10</span>, a <span class="sc">:=</span> <span class="st">&quot;XXX&quot;</span>] <span class="co"># with data.table (fastverse/tinyverse)</span></span></code></pre></div>
 <p>Note that the syntax is different for each type of data.frame.<br />
 ‘asub’ provides a set of methods that work consistently on all manner of
 tabular (data.frames and matrix) types, with the exact same syntax:</p>
@@ -669,30 +577,30 @@ semantics</li>
 <li><code>tt_set</code> to modify an object by reference.</li>
 </ul>
 <p>So let’s do the same operation as above, but now using ‘asub’:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a></span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>y <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>z <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">data.table</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a></span>
-<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="fu">tt_mod</span>(x, <span class="sc">~</span> b <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;a&quot;</span>, <span class="at">rp =</span> <span class="st">&quot;XXX&quot;</span>)</span>
-<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="fu">tt_mod</span>(y, <span class="sc">~</span> b <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;a&quot;</span>, <span class="at">rp =</span> <span class="st">&quot;XXX&quot;</span>)</span>
-<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="fu">tt_mod</span>(z, <span class="sc">~</span> b <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;a&quot;</span>, <span class="at">rp =</span> <span class="st">&quot;XXX&quot;</span>)</span>
-<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a></span>
-<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="fu">print</span>(z)</span>
-<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt;          a     b</span></span>
-<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt;     &lt;char&gt; &lt;int&gt;</span></span>
-<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt;  1:    Jan     1</span></span>
-<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt;  2:    Feb     2</span></span>
-<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="co">#&gt;  3:    Mar     3</span></span>
-<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a><span class="co">#&gt;  4:    Apr     4</span></span>
-<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a><span class="co">#&gt;  5:    May     5</span></span>
-<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a><span class="co">#&gt;  6:    Jun     6</span></span>
-<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a><span class="co">#&gt;  7:    Jul     7</span></span>
-<span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a><span class="co">#&gt;  8:    Aug     8</span></span>
-<span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a><span class="co">#&gt;  9:    Sep     9</span></span>
-<span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a><span class="co">#&gt; 10:    Oct    10</span></span>
-<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a><span class="co">#&gt; 11:    XXX    11</span></span>
-<span id="cb15-24"><a href="#cb15-24" tabindex="-1"></a><span class="co">#&gt; 12:    XXX    12</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>y <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>z <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">data.table</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="fu">tt_mod</span>(x, <span class="sc">~</span> b <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;a&quot;</span>, <span class="at">rp =</span> <span class="st">&quot;XXX&quot;</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="fu">tt_mod</span>(y, <span class="sc">~</span> b <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;a&quot;</span>, <span class="at">rp =</span> <span class="st">&quot;XXX&quot;</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="fu">tt_mod</span>(z, <span class="sc">~</span> b <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;a&quot;</span>, <span class="at">rp =</span> <span class="st">&quot;XXX&quot;</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="fu">print</span>(z)</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt;          a     b</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt;     &lt;char&gt; &lt;int&gt;</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt;  1:    Jan     1</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt;  2:    Feb     2</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt;  3:    Mar     3</span></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="co">#&gt;  4:    Apr     4</span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt;  5:    May     5</span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="co">#&gt;  6:    Jun     6</span></span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a><span class="co">#&gt;  7:    Jul     7</span></span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a><span class="co">#&gt;  8:    Aug     8</span></span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a><span class="co">#&gt;  9:    Sep     9</span></span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a><span class="co">#&gt; 10:    Oct    10</span></span>
+<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a><span class="co">#&gt; 11:    XXX    11</span></span>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a><span class="co">#&gt; 12:    XXX    12</span></span></code></pre></div>
 <p>Notice that the syntax is exactly the same for all classes.</p>
 <p>The original attributes are also preserved when using
 <code>tt_mod()</code>; i.e. nothing is forced to become a tibble,
@@ -700,24 +608,24 @@ data.table, or something else. Input class = output class.</p>
 <p>For data.tables specifically, the user can also use
 <code>tt_set()</code>, to perform pass-by-reference semantics, which is
 considerably faster and more memory efficient:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a></span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>z <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">data.table</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="fu">tt_set</span>(z, <span class="sc">~</span> b <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;a&quot;</span>, <span class="at">rp =</span> <span class="st">&quot;XXX&quot;</span>)</span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="fu">print</span>(z)</span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt;          a     b</span></span>
-<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt;     &lt;char&gt; &lt;int&gt;</span></span>
-<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt;  1:    Jan     1</span></span>
-<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt;  2:    Feb     2</span></span>
-<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt;  3:    Mar     3</span></span>
-<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt;  4:    Apr     4</span></span>
-<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt;  5:    May     5</span></span>
-<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt;  6:    Jun     6</span></span>
-<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="co">#&gt;  7:    Jul     7</span></span>
-<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co">#&gt;  8:    Aug     8</span></span>
-<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="co">#&gt;  9:    Sep     9</span></span>
-<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="co">#&gt; 10:    Oct    10</span></span>
-<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a><span class="co">#&gt; 11:    XXX    11</span></span>
-<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a><span class="co">#&gt; 12:    XXX    12</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>z <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">data.table</span>(<span class="at">a =</span> month.abb, <span class="at">b =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="fu">tt_set</span>(z, <span class="sc">~</span> b <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;a&quot;</span>, <span class="at">rp =</span> <span class="st">&quot;XXX&quot;</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="fu">print</span>(z)</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt;          a     b</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt;     &lt;char&gt; &lt;int&gt;</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt;  1:    Jan     1</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt;  2:    Feb     2</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt;  3:    Mar     3</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt;  4:    Apr     4</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt;  5:    May     5</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt;  6:    Jun     6</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt;  7:    Jul     7</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt;  8:    Aug     8</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co">#&gt;  9:    Sep     9</span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a><span class="co">#&gt; 10:    Oct    10</span></span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a><span class="co">#&gt; 11:    XXX    11</span></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="co">#&gt; 12:    XXX    12</span></span></code></pre></div>
 <p>This is all powered by the class-agnostic ‘C’ code from the fantastic
 ‘collapse’ and ‘data.table’ packages.</p>
 <p> </p>
@@ -726,78 +634,78 @@ considerably faster and more memory efficient:</p>
 <h1>Programmatically aggregate data.table</h1>
 <p>‘asub’ provides functions like <code>dt_aggr()</code> to aggregate a
 <code>data.table</code> programmatically:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>d <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">as.data.table</span>(iris)</span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a></span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>fun <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">list</span>(<span class="at">mean =</span> mean, <span class="at">var =</span> var), <span class="dv">2</span><span class="dt">L</span>)</span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>col <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Sepal.Length&quot;</span>, <span class="st">&quot;Sepal.Width&quot;</span>), <span class="at">each =</span> <span class="dv">2</span><span class="dt">L</span>)</span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a></span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co"># explictly naming every argument for the reader&#39;s convenience:</span></span>
-<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="fu">dt_aggr</span>(d, <span class="at">row =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">col =</span> col, <span class="at">use =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">2</span>), <span class="at">fun =</span> fun, <span class="at">by =</span> <span class="st">&quot;Species&quot;</span>)</span>
-<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt;       Species mean(Sepal.Length) var(Sepal.Length) mean(Sepal.Width)</span></span>
-<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="co">#&gt;        &lt;fctr&gt;              &lt;num&gt;             &lt;num&gt;             &lt;num&gt;</span></span>
-<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co">#&gt; 1:     setosa           5.022222         0.1317677          3.444444</span></span>
-<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="co">#&gt; 2: versicolor           5.936000         0.2664327          2.770000</span></span>
-<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co">#&gt; 3:  virginica           6.588000         0.4043429          2.974000</span></span>
-<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="co">#&gt;    var(Sepal.Width)</span></span>
-<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="co">#&gt;               &lt;num&gt;</span></span>
-<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="co">#&gt; 1:       0.15116162</span></span>
-<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a><span class="co">#&gt; 2:       0.09846939</span></span>
-<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a><span class="co">#&gt; 3:       0.10400408</span></span>
-<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a></span>
-<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a><span class="co"># realistically shorter call:</span></span>
-<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a><span class="fu">dt_aggr</span>(d, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, col, <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">2</span>), fun, <span class="st">&quot;Species&quot;</span>)</span>
-<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a><span class="co">#&gt;       Species mean(Sepal.Length) var(Sepal.Length) mean(Sepal.Width)</span></span>
-<span id="cb17-22"><a href="#cb17-22" tabindex="-1"></a><span class="co">#&gt;        &lt;fctr&gt;              &lt;num&gt;             &lt;num&gt;             &lt;num&gt;</span></span>
-<span id="cb17-23"><a href="#cb17-23" tabindex="-1"></a><span class="co">#&gt; 1:     setosa           5.022222         0.1317677          3.444444</span></span>
-<span id="cb17-24"><a href="#cb17-24" tabindex="-1"></a><span class="co">#&gt; 2: versicolor           5.936000         0.2664327          2.770000</span></span>
-<span id="cb17-25"><a href="#cb17-25" tabindex="-1"></a><span class="co">#&gt; 3:  virginica           6.588000         0.4043429          2.974000</span></span>
-<span id="cb17-26"><a href="#cb17-26" tabindex="-1"></a><span class="co">#&gt;    var(Sepal.Width)</span></span>
-<span id="cb17-27"><a href="#cb17-27" tabindex="-1"></a><span class="co">#&gt;               &lt;num&gt;</span></span>
-<span id="cb17-28"><a href="#cb17-28" tabindex="-1"></a><span class="co">#&gt; 1:       0.15116162</span></span>
-<span id="cb17-29"><a href="#cb17-29" tabindex="-1"></a><span class="co">#&gt; 2:       0.09846939</span></span>
-<span id="cb17-30"><a href="#cb17-30" tabindex="-1"></a><span class="co">#&gt; 3:       0.10400408</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>d <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">as.data.table</span>(iris)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>fun <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">list</span>(<span class="at">mean =</span> mean, <span class="at">var =</span> var), <span class="dv">2</span><span class="dt">L</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>col <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Sepal.Length&quot;</span>, <span class="st">&quot;Sepal.Width&quot;</span>), <span class="at">each =</span> <span class="dv">2</span><span class="dt">L</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co"># explictly naming every argument for the reader&#39;s convenience:</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="fu">dt_aggr</span>(d, <span class="at">row =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">col =</span> col, <span class="at">use =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">2</span>), <span class="at">fun =</span> fun, <span class="at">by =</span> <span class="st">&quot;Species&quot;</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt;       Species mean(Sepal.Length) var(Sepal.Length) mean(Sepal.Width)</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt;        &lt;fctr&gt;              &lt;num&gt;             &lt;num&gt;             &lt;num&gt;</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; 1:     setosa           5.022222         0.1317677          3.444444</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; 2: versicolor           5.936000         0.2664327          2.770000</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; 3:  virginica           6.588000         0.4043429          2.974000</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt;    var(Sepal.Width)</span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt;               &lt;num&gt;</span></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="co">#&gt; 1:       0.15116162</span></span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a><span class="co">#&gt; 2:       0.09846939</span></span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a><span class="co">#&gt; 3:       0.10400408</span></span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a></span>
+<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a><span class="co"># realistically shorter call:</span></span>
+<span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a><span class="fu">dt_aggr</span>(d, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, col, <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">2</span>), fun, <span class="st">&quot;Species&quot;</span>)</span>
+<span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a><span class="co">#&gt;       Species mean(Sepal.Length) var(Sepal.Length) mean(Sepal.Width)</span></span>
+<span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a><span class="co">#&gt;        &lt;fctr&gt;              &lt;num&gt;             &lt;num&gt;             &lt;num&gt;</span></span>
+<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a><span class="co">#&gt; 1:     setosa           5.022222         0.1317677          3.444444</span></span>
+<span id="cb15-24"><a href="#cb15-24" tabindex="-1"></a><span class="co">#&gt; 2: versicolor           5.936000         0.2664327          2.770000</span></span>
+<span id="cb15-25"><a href="#cb15-25" tabindex="-1"></a><span class="co">#&gt; 3:  virginica           6.588000         0.4043429          2.974000</span></span>
+<span id="cb15-26"><a href="#cb15-26" tabindex="-1"></a><span class="co">#&gt;    var(Sepal.Width)</span></span>
+<span id="cb15-27"><a href="#cb15-27" tabindex="-1"></a><span class="co">#&gt;               &lt;num&gt;</span></span>
+<span id="cb15-28"><a href="#cb15-28" tabindex="-1"></a><span class="co">#&gt; 1:       0.15116162</span></span>
+<span id="cb15-29"><a href="#cb15-29" tabindex="-1"></a><span class="co">#&gt; 2:       0.09846939</span></span>
+<span id="cb15-30"><a href="#cb15-30" tabindex="-1"></a><span class="co">#&gt; 3:       0.10400408</span></span></code></pre></div>
 <p>The above is the same as the following pure data.table operation:</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>d[<span class="sc">-</span><span class="dv">1</span><span class="sc">:-</span><span class="dv">5</span>,</span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  .(<span class="st">`</span><span class="at">mean(Sepal.Length)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(Sepal.Length),</span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>    <span class="st">`</span><span class="at">var(Sepal.Length)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">var</span>(Sepal.Length),</span>
-<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>    <span class="st">`</span><span class="at">mean(Sepal.Width)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(Sepal.Width),</span>
-<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>    <span class="st">`</span><span class="at">var(Sepal.Width)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">var</span>(Sepal.Width)</span>
-<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  ),</span>
-<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>  by <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;Species&quot;</span>), keyby <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt;       Species mean(Sepal.Length) var(Sepal.Length) mean(Sepal.Width)</span></span>
-<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt;        &lt;fctr&gt;              &lt;num&gt;             &lt;num&gt;             &lt;num&gt;</span></span>
-<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a><span class="co">#&gt; 1:     setosa           5.022222         0.1317677          3.444444</span></span>
-<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a><span class="co">#&gt; 2: versicolor           5.936000         0.2664327          2.770000</span></span>
-<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a><span class="co">#&gt; 3:  virginica           6.588000         0.4043429          2.974000</span></span>
-<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a><span class="co">#&gt;    var(Sepal.Width)</span></span>
-<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="co">#&gt;               &lt;num&gt;</span></span>
-<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a><span class="co">#&gt; 1:       0.15116162</span></span>
-<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a><span class="co">#&gt; 2:       0.09846939</span></span>
-<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a><span class="co">#&gt; 3:       0.10400408</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>d[<span class="sc">-</span><span class="dv">1</span><span class="sc">:-</span><span class="dv">5</span>,</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  .(<span class="st">`</span><span class="at">mean(Sepal.Length)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(Sepal.Length),</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>    <span class="st">`</span><span class="at">var(Sepal.Length)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">var</span>(Sepal.Length),</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>    <span class="st">`</span><span class="at">mean(Sepal.Width)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(Sepal.Width),</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>    <span class="st">`</span><span class="at">var(Sepal.Width)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">var</span>(Sepal.Width)</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  ),</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>  by <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;Species&quot;</span>), keyby <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt;       Species mean(Sepal.Length) var(Sepal.Length) mean(Sepal.Width)</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt;        &lt;fctr&gt;              &lt;num&gt;             &lt;num&gt;             &lt;num&gt;</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; 1:     setosa           5.022222         0.1317677          3.444444</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt; 2: versicolor           5.936000         0.2664327          2.770000</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt; 3:  virginica           6.588000         0.4043429          2.974000</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="co">#&gt;    var(Sepal.Width)</span></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co">#&gt;               &lt;num&gt;</span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="co">#&gt; 1:       0.15116162</span></span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="co">#&gt; 2:       0.09846939</span></span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a><span class="co">#&gt; 3:       0.10400408</span></span></code></pre></div>
 <p>though <code>dt_aggr()</code> is much more programmatically friendly,
 and is actually short to write.</p>
 <p>Here’s an example using an <code>sf-data.table</code>, computing the
 union of all geometries, per region:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a></span>
-<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> sf<span class="sc">::</span><span class="fu">st_read</span>(<span class="fu">system.file</span>(<span class="st">&quot;shape/nc.shp&quot;</span>, <span class="at">package =</span> <span class="st">&quot;sf&quot;</span>))</span>
-<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="co">#&gt; Reading layer `nc&#39; from data source `D:\Libs\R-4.6.1\sf\shape\nc.shp&#39; using driver `ESRI Shapefile&#39;</span></span>
-<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt; Simple feature collection with 100 features and 14 fields</span></span>
-<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co">#&gt; Geometry type: MULTIPOLYGON</span></span>
-<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="co">#&gt; Dimension:     XY</span></span>
-<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="co">#&gt; Bounding box:  xmin: -84.32385 ymin: 33.88199 xmax: -75.45698 ymax: 36.58965</span></span>
-<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="co">#&gt; Geodetic CRS:  NAD27</span></span>
-<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a>x <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">as.data.table</span>(x)</span>
-<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a></span>
-<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a>x<span class="sc">$</span>region <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(x<span class="sc">$</span>CNTY_ID <span class="sc">&lt;=</span> <span class="dv">2000</span>, <span class="st">&#39;high&#39;</span>, <span class="st">&#39;low&#39;</span>)</span>
-<span id="cb19-12"><a href="#cb19-12" tabindex="-1"></a>d.aggr <span class="ot">&lt;-</span> <span class="fu">dt_aggr</span>(</span>
-<span id="cb19-13"><a href="#cb19-13" tabindex="-1"></a>  x, <span class="dv">0</span><span class="dt">L</span>, <span class="st">&quot;geometry&quot;</span>, <span class="at">fun =</span> <span class="fu">list</span>(<span class="at">union =</span> sf<span class="sc">::</span>st_union), <span class="at">by =</span> <span class="st">&quot;region&quot;</span></span>
-<span id="cb19-14"><a href="#cb19-14" tabindex="-1"></a>)</span>
-<span id="cb19-15"><a href="#cb19-15" tabindex="-1"></a></span>
-<span id="cb19-16"><a href="#cb19-16" tabindex="-1"></a><span class="fu">head</span>(d.aggr)</span>
-<span id="cb19-17"><a href="#cb19-17" tabindex="-1"></a><span class="co">#&gt;    region                union(geometry)</span></span>
-<span id="cb19-18"><a href="#cb19-18" tabindex="-1"></a><span class="co">#&gt;    &lt;char&gt;             &lt;sfc_MULTIPOLYGON&gt;</span></span>
-<span id="cb19-19"><a href="#cb19-19" tabindex="-1"></a><span class="co">#&gt; 1:   high MULTIPOLYGON (((-75.78317 3...</span></span>
-<span id="cb19-20"><a href="#cb19-20" tabindex="-1"></a><span class="co">#&gt; 2:    low MULTIPOLYGON (((-76.46926 3...</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> sf<span class="sc">::</span><span class="fu">st_read</span>(<span class="fu">system.file</span>(<span class="st">&quot;shape/nc.shp&quot;</span>, <span class="at">package =</span> <span class="st">&quot;sf&quot;</span>))</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; Reading layer `nc&#39; from data source `D:\Libs\R-4.6.1\sf\shape\nc.shp&#39; using driver `ESRI Shapefile&#39;</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; Simple feature collection with 100 features and 14 fields</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt; Geometry type: MULTIPOLYGON</span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co">#&gt; Dimension:     XY</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co">#&gt; Bounding box:  xmin: -84.32385 ymin: 33.88199 xmax: -75.45698 ymax: 36.58965</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt; Geodetic CRS:  NAD27</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>x <span class="ot">&lt;-</span> data.table<span class="sc">::</span><span class="fu">as.data.table</span>(x)</span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>x<span class="sc">$</span>region <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(x<span class="sc">$</span>CNTY_ID <span class="sc">&lt;=</span> <span class="dv">2000</span>, <span class="st">&#39;high&#39;</span>, <span class="st">&#39;low&#39;</span>)</span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>d.aggr <span class="ot">&lt;-</span> <span class="fu">dt_aggr</span>(</span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>  x, <span class="dv">0</span><span class="dt">L</span>, <span class="st">&quot;geometry&quot;</span>, <span class="at">fun =</span> <span class="fu">list</span>(<span class="at">union =</span> sf<span class="sc">::</span>st_union), <span class="at">by =</span> <span class="st">&quot;region&quot;</span></span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a>)</span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a></span>
+<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a><span class="fu">head</span>(d.aggr)</span>
+<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a><span class="co">#&gt;    region                union(geometry)</span></span>
+<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a><span class="co">#&gt;    &lt;char&gt;             &lt;sfc_MULTIPOLYGON&gt;</span></span>
+<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a><span class="co">#&gt; 1:   high MULTIPOLYGON (((-75.78317 3...</span></span>
+<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a><span class="co">#&gt; 2:    low MULTIPOLYGON (((-76.46926 3...</span></span></code></pre></div>
 <p> </p>
 </div>
 <div id="pass-by-reference-or-pass-by-value" class="section level1">
@@ -825,19 +733,19 @@ to modify atomic objects by reference, and doing so
 <strong>safely</strong>.</p>
 <p> </p>
 <p>A <code>mutatomic</code> object can be created with ease:</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">mutatomic</span>(<span class="fu">seq</span>(<span class="dv">1</span><span class="dt">L</span>, <span class="fl">1e6</span>L, <span class="dv">2</span><span class="dt">L</span>))</span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">head</span>(x)</span>
-<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a><span class="co">#&gt; [1]  1  3  5  7  9 11</span></span>
-<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="co">#&gt; mutatomic </span></span>
-<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="co">#&gt; typeof:  integer</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">mutatomic</span>(<span class="fu">seq</span>(<span class="dv">1</span><span class="dt">L</span>, <span class="fl">1e6</span>L, <span class="dv">2</span><span class="dt">L</span>))</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="fu">head</span>(x)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="co">#&gt; [1]  1  3  5  7  9 11</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="co">#&gt; mutatomic </span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt; typeof:  integer</span></span></code></pre></div>
 <p>We can modify this vector by reference using the various methods that
 end with <code>_set</code>.</p>
 <p>For example like so:</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">ii_set</span>(x, <span class="dv">1</span>, <span class="at">rp =</span> <span class="sc">-</span><span class="dv">1000</span><span class="dt">L</span>)</span>
-<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="fu">head</span>(x)</span>
-<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a><span class="co">#&gt; [1] -1000     3     5     7     9    11</span></span>
-<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a><span class="co">#&gt; mutatomic </span></span>
-<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a><span class="co">#&gt; typeof:  integer</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">ii_set</span>(x, <span class="dv">1</span>, <span class="at">rp =</span> <span class="sc">-</span><span class="dv">1000</span><span class="dt">L</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="fu">head</span>(x)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="co">#&gt; [1] -1000     3     5     7     9    11</span></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt; mutatomic </span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co">#&gt; typeof:  integer</span></span></code></pre></div>
 <p>The <code>ss_set()</code> and <code>tt_set()</code> methods similarly
 can modify <code>mutatomic</code> and <code>data.table</code> objects by
 reference.</p>

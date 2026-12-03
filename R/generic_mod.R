@@ -55,7 +55,7 @@ ii_mod <- function(
     x_shadow <- x
   }
   else {
-    x_shadow <- cast_ArrayShadow2(
+    x_shadow <- .cast_ArrayShadow(
       x_expr, env
     )
   }
@@ -81,7 +81,7 @@ ss_mod <- function(
   if(is.null(env)) env <- parent.frame()
   .internal_check_dots(list(...), sys.call())
   x_expr <- substitute(x)
-  x_shadow <- cast_ArrayShadow2(
+  x_shadow <- .cast_ArrayShadow(
     x_expr, env
   )
   .methodcheck.ss(x_shadow, sys.call())
@@ -104,7 +104,7 @@ tt_mod <- function(
   .internal_check_dots(list(...), sys.call())
   x_expr <- substitute(x)
   
-  x_shadow <- cast_ArrayShadow2(
+  x_shadow <- .cast_ArrayShadow(
     x_expr, env
   )
   
@@ -152,17 +152,18 @@ tt_mod <- function(
     # tramsformation:
     if(!missing(tf)) {
       tf <- .funply(tf)
-      rp <- .dt_transform(x, row, col, tf)
+      rp <- .dt_transform(x, row, col, tf) # infinite recursion?
     }
     
     if(.C_is_missing_idx(row)) row <- seq_len(nrow(x))
     
     # modify:
-    assign(
-      as.character(x_expr), .dt_mod(x, row, col, rp, sys.call()), envir = env
+    expr <- substitute(
+      X <- value,
+      list(X = x_expr, value = .dt_mod(x, row, col, rp, sys.call()))
     )
+    eval(expr, envir = env)
     return(invisible(NULL))
   }
   
 }
-

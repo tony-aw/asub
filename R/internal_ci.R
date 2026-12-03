@@ -1,25 +1,56 @@
 
+
+#' @keywords internal
+#' @noRd
+.ci_margin <- function(
+    x.dim, x.dimnames, slice, margin, use, chkdup, uniquely_named, .abortcall
+  ) {
+  
+  if(is.null(x.dim)) {
+    stop(simpleError("`x` has no dimensions", call = .abortcall))
+  }
+  
+  n.slice <- length(slice)
+  
+  
+  if(n.slice == 0L) {
+    return(tci_zerolen(x.dim[margin], use))
+  }
+  
+  if(is.formula(slice)) {
+    slice <- tci_formula(slice, margin, x.dim[margin], x.dimnames[[margin]], NULL, .abortcall)
+  }
+  
+  if(is.atomic(slice)) {
+    dlen <- x.dim[margin]
+    dnames <- x.dimnames[[margin]]
+    return(tci_atomic(slice, dlen, dnames, use, chkdup, uniquely_named, .abortcall))
+  }
+  
+  .indx_stop(.abortcall)
+}
+
 #' @keywords internal
 #' @noRd
 .ci_ss.atomic <- function(
-    x, s, d, use, chkdup, uniquely_named, .abortcall
+    x.dim, x.dimnames, s, d, use, chkdup, uniquely_named, .abortcall
 ) {
   
   if(is.list(s)) {
     s <- s[[1]]
   }
   
-  if(ndim(x) == 1L) {
-    lst <- list(ci_margin(
-      x, s, 1L, use, chkdup, uniquely_named = FALSE, .abortcall
+  if(length(x.dim) == 1L) {
+    lst <- list(.ci_margin(
+      x.dim, x.dimnames, s, 1L, use, chkdup, uniquely_named = FALSE, .abortcall
     ))
   }
   else {
-    lst <- lapply(dim(x), \(y) seq_len(y) ) # create list of ALTREP compact integers
+    lst <- lapply(x.dim, \(y) seq_len(y) ) # create list of ALTREP compact integers
     for(i in seq_along(d)) {
       iD <- d[i]
-      lst[[iD]] <- ci_margin(
-        x, s, iD, use[i], chkdup, uniquely_named = FALSE, .abortcall
+      lst[[iD]] <- .ci_margin(
+        x.dim, x.dimnames, s, iD, use[i], chkdup, uniquely_named = FALSE, .abortcall
       )
     }
     
@@ -33,16 +64,16 @@
 #' @keywords internal
 #' @noRd
 .ci_ss0 <- function(
-    x, s, d, use, chkdup, uniquely_named, .abortcall
+    x.dim, x.dimnames, s, d, use, chkdup, uniquely_named, .abortcall
 ) {
   
   s <- .ci_ss_make_sub(s, d)
   
-  lst <- lapply(dim(x), \(y) seq_len(y) ) # create list of ALTREP compact integers
+  lst <- lapply(x.dim, \(y) seq_len(y) ) # create list of ALTREP compact integers
   for(i in seq_along(d)) {
     iD <- d[i]
-    lst[[iD]] <- as.integer(ci_margin(
-      x, s[[i]], iD, use[i], chkdup, uniquely_named = FALSE, .abortcall
+    lst[[iD]] <- as.integer(.ci_margin(
+      x.dim, x.dimnames, s[[i]], iD, use[i], chkdup, uniquely_named = FALSE, .abortcall
     ))
   }
   
@@ -65,7 +96,7 @@
 
 #' @keywords internal
 #' @noRd
-.ci_ss_check <- function(x, s, d, ndim, .abortcall) {
+.ci_ss_check <- function(x.dim, x.dimnames, s, d, ndim, .abortcall) {
   
   # check `use`:
   if(length(d) == 0L) {

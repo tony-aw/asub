@@ -12,7 +12,10 @@ indices <- list(
   c(TRUE, rep(FALSE, 4), TRUE),
   c(1L, 6L),
   c(1.0, 6.0),
-  c("a", "f")
+  c("a", "f"),
+  ~ c(1, .N),
+  ~ c(1, dim(x)[.M]),
+  ~ .Nms %in% c("a", "f")
 )
 expected <- list(1:4, 1:5, c(1, 6))
 for(i in seq_along(indices)) {

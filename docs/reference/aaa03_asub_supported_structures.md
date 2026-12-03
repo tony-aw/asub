@@ -16,8 +16,11 @@ properties:
   Note that a matrix is simply an array with 2 dimensions.
 
 - mutability:  
-  Base R's S3 classes (except Environments) are generally immutable:  
+  Base R's S3 classes (except Environments) are generally
+  semi-immutable:  
   Modifying the object will create a copy (called 'copy-on-modify').  
+  Though 'R' is sometimes smart enough not to make a copy if it is not
+  necessary.  
   'asub also supports `data.tables` and
   [mutatomic](https://tony-aw.github.io/asub/reference/mutatomic_class.md)
   objects, which are mutable:  
@@ -158,21 +161,19 @@ All other functions work the same way for both mutable and immutable
 structures.  
   
 
-**Derived Atomic Vector**  
-A special class of objects are the Derived Atomic Vector structures:  
-structures that are derived from atomic objects, but behave
-differently.  
-For example:  
-Factors, datetime, POSIXct and so on are derived from atomic vectors.  
-But they have attributes and special methods that make them behave
-differently.  
+**Vectors that are not "Array-like"**  
+'asub' was designed for array-like S3 objects and dat.frame-like S3
+objects.  
+Objects like Factors (a vector representing categories or
+dummy-matrices), and various date-time objects, are not array-like.  
+However, in principle most functions from 'asub', except those
+performing [pass-by-reference
+modification](https://tony-aw.github.io/asub/reference/aaa09_asub_PassByReference.md),
+should work on these special vectors also.  
   
-'asub' treats derived atomic classes as regular atomic vectors.  
-There are highly specialized packages to handle objects derived from
-atomic objects.  
+There are highly specialized packages to handle special atomic
+objects.  
 For example, the 'anytime' package to handle date-time objects.  
-  
-'asub does provide some more explicit support for factors.  
   
 
 **Not Supported S3 structures**  

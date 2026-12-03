@@ -55,5 +55,5 @@ haystack <- sample(letters, n, TRUE)
 needles <- sample(letters, n/2, TRUE)
 indices1 <- match_all(needles, haystack)
 head(indices1)
-#> [1]  51 133 178 180 189  25
+#> [1]  22 128 167 169 175   2
 ```

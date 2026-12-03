@@ -147,7 +147,7 @@ f_out.1d <- function(x, s, d) {
 
 sb_test <- function(x, ...) {
   x <- as.mutatomic(x)
-  rp <- ss_x.default(x, ...) * -1
+  rp <- ss_x(x, ...) * -1
   ss_set(x, ..., rp = rp)
   return(x)
 }

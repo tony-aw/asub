@@ -102,43 +102,6 @@ c.mutatomic <- function(..., use.names = TRUE) {
 
 
 #' @export
-`[<-.mutatomic` <- function(x, ..., value) {
-  
-  if(!is.mutatomic(x)) {
-    stop("malformed mutatomic")
-  }
-  
-  
-  oc <- oldClass(x)
-  os <- attr(x, "serial")
-  class(x) <- NULL
-  x[...] <- value
-  class(x) <- oc
-  
-  attr(x, "serial") <- os
-  x
-}
-
-
-#' @export
-`[[<-.mutatomic` <- function(x, ..., value) {
-  
-  if(!is.mutatomic(x)) {
-    stop("malformed mutatomic")
-  }
-  
-  oc <- oldClass(x)
-  os <- attr(x, "serial")
-  class(x) <- NULL
-  x[[...]] <- value
-  class(x) <- oc
-  
-  attr(x, "serial") <- os
-  x
-}
-
-
-#' @export
 `length<-.mutatomic` <- function(x, value) {
   
   if(!is.mutatomic(x)) {

@@ -41,3 +41,14 @@
   return(out)
 }
 
+
+#' @keywords internal
+#' @noRd
+.with_internal <- function(data, form, abortcall) {
+  env <- environment(form)
+  out <- eval(form[[2L]], data, enclos = env)
+  environment(form) <- NULL
+  return(out)
+}
+
+

@@ -11,7 +11,9 @@ indices <- list(
   c(TRUE, rep(FALSE, 4), TRUE),
   c(1L, 6L),
   c(1.0, 6.0),
-  c("a", "f")
+  c("a", "f"),
+  ~ c(1, .N),
+  ~ .Nms %in% c("a", "f")
 )
 expected <- c(1, 6)
 for(i in seq_along(indices)) {
@@ -34,7 +36,7 @@ i <- cbind(1:3, 2:4, 3:5)
 
 expect_error(
   ci_ii(x, i),
-  pattern = "`i` must be a simple vector"
+  pattern = "dimensional integers not allowed"
 )
 
 enumerate <- 1L

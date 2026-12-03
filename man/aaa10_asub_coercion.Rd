@@ -137,13 +137,14 @@ obj <- data.table::data.table(
 str(obj) # notice that columns "a" and "c" are INTEGER (`int`)
 tt_mod(
   obj, col = is.numeric,
-  tf = sqrt # SAFE: obs = NULL, so coercion performed
+  tf = sqrt # SAFE: row = NULL, so coercion performed
 )
+str(obj)
 
 # tt_set():
 tt_set(
   obj, col = is.numeric,
-  tf = sqrt # SAFE: obs = NULL, so coercion performed
+  tf = sqrt # SAFE: row = NULL, so coercion performed
 )
 str(obj)
 

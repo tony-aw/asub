@@ -85,43 +85,44 @@ x <- data.frame(
 )
 print(x)
 #>     a b group
-#> 1   1 a     a
-#> 2   8 b     a
+#> 1   6 a     a
+#> 2   9 b     a
 #> 3   5 c     a
-#> 4   9 d     a
-#> 5  10 e     b
-#> 6  17 f     b
-#> 7  20 g     b
-#> 8  19 h     b
-#> 9   6 i     c
-#> 10 16 j     c
-#> 11 12 k     c
-#> 12 13 l     c
-#> 13  3 m     d
-#> 14 18 n     d
+#> 4  18 d     a
+#> 5  15 e     b
+#> 6   8 f     b
+#> 7  13 g     b
+#> 8   2 h     b
+#> 9   7 i     c
+#> 10 11 j     c
+#> 11 17 k     c
+#> 12 10 l     c
+#> 13  4 m     d
+#> 14 19 n     d
 #> 15 14 o     d
-#> 16  7 p     d
-#> 17  2 q     e
-#> 18 11 r     e
-#> 19  4 s     e
-#> 20 15 t     e
+#> 16 16 p     d
+#> 17 12 q     e
+#> 18 20 r     e
+#> 19  1 s     e
+#> 20  3 t     e
 # get the first row for each group in data.frame `x`:
 row <- idx_by(x, 1, first, x$group)
 tt_x(x, row)
 #>    a b group
-#> 1  1 a     a
-#> 2 10 e     b
-#> 3  6 i     c
-#> 4  3 m     d
-#> 5  2 q     e
+#> 1  6 a     a
+#> 2 15 e     b
+#> 3  7 i     c
+#> 4  4 m     d
+#> 5 12 q     e
 # get the first row for each group for which a > 10:
 x2 <- tt_x(x, with(x,  a > 10))
 row <- na.omit(idx_by(x2, 1, first, x2$group))
 tt_x(x2, row)
 #>    a b group
-#> 1 17 f     b
-#> 2 16 j     c
-#> 3 18 n     d
-#> 4 11 r     e
+#> 1 18 d     a
+#> 2 15 e     b
+#> 3 11 j     c
+#> 4 19 n     d
+#> 5 12 q     e
  
 ```

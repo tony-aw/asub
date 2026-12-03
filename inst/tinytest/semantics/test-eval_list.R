@@ -301,3 +301,35 @@ expect_true(
 enumerate <- enumerate + 16L
 
 
+
+# check recursive subsets of lists ====
+expected <- out <- list(
+  list1 = list(x = matrix(as.list(1:20), 5, 4), y = matrix(as.list(1:20), 4, 5)),
+  list2 = list(letters)
+)
+expected[[c(1,1)]][1:2] <- list(-1)
+ii_mod(out[[c(1,1)]], 1:2, rp = list(-1))
+expect_equal(
+  expected, out 
+)
+
+expected <- out <- list(
+  list1 = list(x = matrix(as.list(1:20), 5, 4), y = matrix(as.list(1:20), 4, 5)),
+  list2 = list(letters)
+)
+expected[[c(1,1)]][1:2, 1:2] <- list(-1)
+ss_mod(out[[c(1,1)]], 1:2, rp = list(-1))
+expect_equal(
+  expected, out 
+)
+
+expected <- out <- list(
+  list1 = list(x = matrix(as.list(1:20), 5, 4), y = matrix(as.list(1:20), 4, 5)),
+  list2 = list(letters)
+)
+expected[[c(1,1)]][1:2, 1:2] <- list(-1)
+tt_mod(out[[c(1,1)]], 1:2, 1:2, rp = list(-1))
+expect_equal(
+  expected, out 
+)
+enumerate <- enumerate + 3L

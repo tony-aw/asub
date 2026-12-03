@@ -52,10 +52,11 @@ tt_x <- function(x, row = NULL, col = NULL, use = 1:2, ...) {
 
 #' @rdname generic_x
 #' @export
-ii_x.default <- function(
+ii_x <- function(
     x, i = NULL, use = 1, ...
 ) {
   
+  .methodcheck.ii(x, sys.call())
   .internal_check_dots(list(...), sys.call())
   
   if(.C_is_missing_idx(i)){
@@ -69,10 +70,11 @@ ii_x.default <- function(
 
 #' @rdname generic_x
 #' @export
-ss_x.default <- function(
+ss_x <- function(
     x, s = NULL, use = Inf, ...
 ) {
   
+  .methodcheck.ss(x, sys.call())
   .internal_check_dots(list(...), sys.call())
   return(.generic_x_array(x, s, use, sys.call()))
 }
@@ -80,23 +82,20 @@ ss_x.default <- function(
 
 #' @rdname generic_x
 #' @export
-tt_x.default <- function(x, row = NULL, col = NULL, use = 1:2, ...) {
+tt_x <- function(x, row = NULL, col = NULL, use = 1:2, ...) {
+  .methodcheck.tt(x, sys.call())
   .internal_check_dots(list(...), sys.call())
   use <- .internal_make_use_tabular(use, sys.call())
-  return(.generic_x_array(x, n(row, col), use, sys.call()))
+  if(is.matrix(x)) {
+    return(.generic_x_array(x, n(row, col), use, sys.call()))
+  }
+  else if(is.data.frame(x)) {
+    return(.generic_x_data.frame(x, row, col, use, sys.call()))
+  }
+  else {
+    stop("`x` must be a matrix or data.frame")
+  }
 }
-
-
-#' @rdname generic_x
-#' @export
-tt_x.data.frame <- function(x, row = NULL, col = NULL, use = 1:2, ...) {
-  .internal_check_dots(list(...), sys.call())
-  use <- .internal_make_use_tabular(use, sys.call())
-  return(.generic_x_data.frame(x, row, col, use, sys.call()))
-}
-
-
-
 
 
 #' @keywords internal

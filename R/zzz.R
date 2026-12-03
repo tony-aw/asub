@@ -2,6 +2,7 @@
 
 .pkgenv_mutatomic <- new.env(parent=emptyenv())
 
+
 .onLoad <- function(libname, pkgname) {
   options(
     asub.cn = FALSE,

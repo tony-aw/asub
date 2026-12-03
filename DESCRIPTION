@@ -28,7 +28,7 @@ Description: Provides programmatically friendly sub-set functions for array-like
       The 'asub' functions work on any arbitrary dimensions without requiring such prior knowledge.
       2) The `[` and `[<-` operators use different rule-sets for different data.frame-like types
       (data.frames, data.tables, tibbles, tidytables, etc.);
-      The 'asub' functions use the same rule-sets for the different data.frame-like types.
+      The 'asub' functions use the same consistent rule-sets for the different data.frame-like types.
       3) Unlike the `[` and `[<-` operators,
       the 'asub' functions will operate on duplicate names
       (not just the first match),

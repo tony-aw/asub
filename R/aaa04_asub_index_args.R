@@ -70,6 +70,7 @@
 #' @section Argument Pair `s, use`:
 #' `r .mybadge_class("atomic array")` \cr
 #' `r .mybadge_class("recursive array")` \cr
+#' 
 #' The `s, use` argument pair, inspired by the
 #' \code{abind::}\link[abind]{asub} function from the 'abind' package,
 #' is the primary indexing argument for sub-set operations on atomic arrays or recursive arrays. \cr
@@ -92,18 +93,12 @@
 #' `use` is not allowed to have any duplicate values,
 #' nor is it allowed to include zero (`0`)`.` \cr
 #' The default value for `use` is `Inf`. \cr
-#' 
-#' `s` must be a list of the same length as `use`,
-#' a list of length 1,
-#' or an atomic vector. \cr
-#' If `s` is a list of length 1,
-#' it is internally recycled to become the same length as `use`. \cr
-#' If `s` is an atomic vector,
-#' it is internally treated as `list(s)`,
-#' and (as with the previous case) recycled to become the same length as `use`. \cr
 #' \cr
-#' Each element of `s` when `s` is a list, or `s` as a whole when `s` is atomic,
-#' can be any of the following:
+#' 
+#' \bold{General usage of `s`} \cr
+#' \cr
+#' `s` must be a list of the same length as `use`. \cr
+#' Each element of `s` can be any of the following:
 #' 
 #'  * `NULL` or `0L`, which corresponds to a missing index argument.
 #'  * a vector of length 0,
@@ -117,17 +112,40 @@
 #'  ALL the corresponding indices will be selected for the operation.
 #'  * a formula; see \link{keywords}. \cr \cr
 #' 
+#' To keep the syntax short,
+#' the user can use the \link{n} function instead of `list()` to specify `s`. \cr
 #' 
-#' \bold{EXAMPLES} \cr
 #' Here are some examples for clarity,
 #' using an atomic array `x` of 3 dimensions. \cr
-#' \cr
-#' Examples with `s` as atomic vector:
 #' 
 #' ```{r eval = FALSE, echo = TRUE}
 #' 
-#' # extract the first 10 columns:
-#' ss_x(x, 1:10, 2)                 # ==> x[ , 1:10, , drop = FALSE]
+#' # extract first 10 rows, all columns, and first 5 layers:
+#' ss_x(x, n(1:10, 0L, 1:5))        # ==> x[1:10, , 1:5, drop = FALSE]
+#' 
+#' # remove first 10 rows & first 5 layers, but keep the columns:
+#' ss_x(x, n(1:10, 0L, 1:5), -Inf)  # ==> x[-1:-10, , -1:-5, drop = FALSE]
+#' 
+#' # extract first 10 rows, extract all columns, and *remove* first 5 layers:
+#' ss_x(x, n(1:10, 1:5), c(1, -3))  # ==> x[1:10, , -1:-5, drop = FALSE]
+#' 
+#' ```
+#' 
+#' \bold{Simplified usage of `s`} \cr
+#' \cr
+#' `s` can also also be a list of length 1,
+#' or an atomic vector. \cr
+#' If `s` is a list of length 1,
+#' it is internally recycled to become the same length as `use`. \cr
+#' If `s` is an atomic vector,
+#' it is internally treated as `list(s)`,
+#' and (as with the previous case) recycled to become the same length as `use`. \cr
+#' \cr
+#' Here are some examples for clarity,
+#' using an atomic array `x` of 3 dimensions,
+#' with `s` as atomic vector:
+#' 
+#' ```{r eval = FALSE, echo = TRUE}
 #' 
 #' # extract first 10 indices of every dimension:
 #' ss_x(x, 1:10)                    # ==> x[1:10, 1:10, 1:10, drop = FALSE]
@@ -135,23 +153,17 @@
 #' # remove first 10 indices of every dimension:
 #' ss_x(x, 1:10, -Inf)              # ==> x[-1:-10, -1:-10, -1:-10, drop = FALSE]
 #' 
+#' # extract the first 10 columns:
+#' ss_x(x, 1:10, 2)                 # ==> x[ , 1:10, , drop = FALSE]
+#' 
+#' # remove the first 10 columns:
+#' ss_x(x, 1:10, -2)                # ==> x[ , 1:10, , drop = FALSE]
+#' 
 #' extract the first 10 rows, all columns, and the first 10 layers
 #' ss_x(x, 1:10, c(1, 3))           # ==> x[1:10, , 1:10, drop = FALSE]
 #' 
-#' ```
-#' 
-#' To keep the syntax short,
-#' the user can use the \link{n} function instead of `list()` to specify `s`. \cr
-#' Here are examples where `s` is used as a list:
-#' 
-#' ```{r eval = FALSE, echo = TRUE}
-#' 
-#' # extract first 10 rows, all columns, and first 5 layers:
-#' ss_x(x, n(1:10, 0L, 1:5))        # ==> x[1:10, , 1:5, drop = FALSE]
-#' 
-#' # extract first 10 rows, extract all columns, and **remove** first 5 layers:
-#' ss_x(x, n(1:10, 1:5), c(1, -3))  # ==> x[1:10, , -1:-5, drop = FALSE]
-#' 
+#' extract the first 10 rows, all columns, and *remove* first 10 layers
+#' ss_x(x, 1:10, c(1, -3))          # ==> x[1:10, , 1:10, drop = FALSE]
 #' 
 #' ```
 #' 

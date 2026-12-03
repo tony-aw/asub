@@ -67,9 +67,6 @@
 #' @noRd
 .all_set_atomic <- function(x, rp, tf, abortcall) {
   if(!missing(tf)) {
-    if(!is.function(tf)) {
-      stop(simpleError("`tf` must be a function", call = abortcall))
-    }
     rp <- tf(x)
   }
   

@@ -28,7 +28,7 @@ tci_chr(
   .abortcall = sys.call()
 )
 
-tci_formula(form, m, n, nms, extra_vars = NULL, .abortcall)
+tci_formula(form, m, n, nms, data = NULL, .abortcall)
 
 tci_zerolen(n, use = 1L)
 ```
@@ -91,9 +91,9 @@ tci_zerolen(n, use = 1L)
 
   a number giving the margin; set to `0` for dimensionless vectors.
 
-- extra_vars:
+- data:
 
-  extra variables that the formula can have access to.
+  a `data.frame` for additional variables that the formula can evaluate.
 
 ## Value
 

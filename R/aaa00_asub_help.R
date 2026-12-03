@@ -101,42 +101,6 @@
 #'  \link{idx_by} to compute grouped indices. \cr \cr
 #' 
 #' 
-#' @section Properties Details:
-#' The alternative sub-setting methods and functions provided by 'asub'
-#' have the following properties:
-#' 
-#'  * \bold{Programmatically friendly}:
-#'    * Unlike base `[`,
-#'    it's not required to know the number of dimensions of an array a-priori,
-#'    to perform subset-operations on an array.
-#'    * Missing arguments can be filled with `NULL`,
-#'    instead of using dark magic like `base::quote(expr =    )`.
-#'    * No Non-standard evaluation.
-#'    * Functions are pipe-friendly.
-#'    * No (silent) vector recycling.
-#'    * Extracting and removing subsets uses the same syntax.
-#'  * \bold{Class consistent}: 
-#'    * sub-setting of multi-dimensional objects by specifying dimensions
-#'    (i.e. rows, columns, ...)
-#'    use `drop = FALSE`. \cr
-#'    So matrix in, matrix out.
-#'    * The methods deliver the same results for
-#'    data.frames, data.tables, tibbles, and tidytables. \cr
-#'    No longer does one have to re-learn the different brackets-based sub-setting rules
-#'    for different types of data.frame-like objects. \cr
-#'    Powered by the subclass agnostic 'C'-code from 'collapse' and 'data.table'.
-#'  * \bold{Careful handling of names}:
-#'    * Sub-setting an object by index names returns ALL matches with the given names,
-#'    not just the first.
-#'    * Data.frame-like objects are forced to have unique column names.
-#'  * \bold{Concise function and argument names}.
-#'  * \bold{Performance & Energy aware}: \cr
-#'  Despite the many checks performed, the functions are kept reasonably speedy,
-#'  through the use of the 'Rcpp', 'collapse', and 'data.table' R-packages. \cr
-#'  The functions were also made to be as memory efficient as reasonably possible,
-#'  to lower the carbon footprint of this package. \cr \cr
-#'
-#' 
 #' 
 #' @author \strong{Author, Maintainer}: Tony Wilkes \email{tony_a_wilkes@outlook.com} (\href{https://orcid.org/0000-0001-9498-8379}{ORCID})
 #' 

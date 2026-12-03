@@ -33,7 +33,7 @@ tci_chr(
   .abortcall = sys.call()
 )
 
-tci_formula(form, m, n, nms, extra_vars = NULL, .abortcall)
+tci_formula(form, m, n, nms, data = NULL, .abortcall)
 
 tci_zerolen(n, use = 1L)
 }
@@ -71,7 +71,7 @@ But specifying \code{TRUE} when the relevant names are not unique will result in
 
 \item{m}{a number giving the margin; set to \code{0} for dimensionless vectors.}
 
-\item{extra_vars}{extra variables that the formula can have access to.}
+\item{data}{a \code{data.frame} for additional variables that the formula can evaluate.}
 }
 \value{
 An integer vector of type-cast indices.

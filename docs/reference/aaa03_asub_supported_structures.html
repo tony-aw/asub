@@ -10,8 +10,9 @@ dimensionality:
 Whether an object is a vector, array, or data.frame.
 Note that a matrix is simply an array with 2 dimensions.
 mutability:
-Base R's S3 classes (except Environments) are generally immutable:
+Base R's S3 classes (except Environments) are generally semi-immutable:
 Modifying the object will create a copy (called 'copy-on-modify').
+Though 'R' is sometimes smart enough not to make a copy if it is not necessary.
 'asub also supports data.tables and mutatomic objects,
 which are mutable:
 If desired, one can modify them without copy using
@@ -49,8 +50,9 @@ dimensionality:
 Whether an object is a vector, array, or data.frame.
 Note that a matrix is simply an array with 2 dimensions.
 mutability:
-Base R's S3 classes (except Environments) are generally immutable:
+Base R's S3 classes (except Environments) are generally semi-immutable:
 Modifying the object will create a copy (called 'copy-on-modify').
+Though 'R' is sometimes smart enough not to make a copy if it is not necessary.
 'asub also supports data.tables and mutatomic objects,
 which are mutable:
 If desired, one can modify them without copy using
@@ -122,8 +124,9 @@ Lists and data.frames are <code><a href="https://rdrr.io/r/base/is.recursive.htm
 Whether an object is a vector, array, or data.frame. <br>
 Note that a matrix is simply an array with 2 dimensions.</p></li>
 <li><p>mutability: <br>
-Base R's S3 classes (except Environments) are generally immutable: <br>
+Base R's S3 classes (except Environments) are generally semi-immutable: <br>
 Modifying the object will create a copy (called 'copy-on-modify'). <br>
+Though 'R' is sometimes smart enough not to make a copy if it is not necessary. <br>
 'asub also supports <code>data.tables</code> and <a href="mutatomic_class.html">mutatomic</a> objects,
 which are mutable: <br>
 If desired, one can modify them without copy using
@@ -201,16 +204,16 @@ All the functions in the 'asub' package with the word "set" in their name
 perform <a href="aaa09_asub_PassByReference.html">pass-by-reference modification</a>,
 and thus only work on mutable structures. <br>
 All other functions work the same way for both mutable and immutable structures. <br><br></p>
-<p><b>Derived Atomic Vector</b> <br>
-A special class of objects are the Derived Atomic Vector structures: <br>
-structures that are derived from atomic objects, but behave differently. <br>
-For example: <br>
-Factors, datetime, POSIXct and so on are derived from atomic vectors. <br>
-But they have attributes and special methods that make them behave differently. <br><br>
-'asub' treats derived atomic classes as regular atomic vectors. <br>
-There are highly specialized packages to handle objects derived from atomic objects. <br>
-For example, the 'anytime' package to handle date-time objects. <br><br>
-'asub  does provide some more explicit support for factors. <br><br></p>
+<p><b>Vectors that are not "Array-like"</b> <br>
+'asub' was designed for array-like S3 objects and dat.frame-like S3 objects. <br>
+Objects like Factors (a vector representing categories or dummy-matrices),
+and various date-time objects,
+are not array-like. <br>
+However, in principle most functions from 'asub',
+except those performing <a href="aaa09_asub_PassByReference.html">pass-by-reference modification</a>,
+should work on these special vectors also. <br><br>
+There are highly specialized packages to handle special atomic objects. <br>
+For example, the 'anytime' package to handle date-time objects. <br><br></p>
 <p><b>Not Supported S3 structures</b> <br>
 Key-Values storage S3 structures,
 such as environments,

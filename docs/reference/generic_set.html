@@ -146,219 +146,107 @@ One cannot specify both <code>tf</code> and <code>rp</code>. It's either one set
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># mutatomic objects ====</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">gen_mat</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="mutatomic_class.html">as.mutatomic</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">16</span>, ncol <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"a"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># mutatomic ====</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">gen_mutatomic</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="mutatomic_class.html">mutatomic</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">24</span>, dim <span class="op">=</span> <span class="fl">4</span><span class="op">:</span><span class="fl">2</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">month.abb</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="va">obj2</span> <span class="op">&lt;-</span> <span class="fu">gen_mat</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu">gen_mutatomic</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># obj[1:3, , 1] &lt;- (obj[1:3, , 1])^2:</span></span></span>
+<span class="r-in"><span><span class="fu">ss_set</span><span class="op">(</span><span class="va">obj</span>, <span class="fu"><a href="nest.html">n</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, tf <span class="op">=</span> \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> coercing replacement to integer</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      a b  c  a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1 5  9 13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 2 6 10 14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 3 7 11 15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 4 8 12 16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mutatomic </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> typeof:  integer </span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ss_set</span><span class="op">(</span><span class="va">obj</span>, <span class="fu"><a href="nest.html">n</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="size.html">ndim</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span>, rp <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">:</span><span class="op">-</span><span class="fl">9</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">obj2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       a  b  c  a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -1 -4 -7 13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -2 -5 -8 14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -3 -6 -9 15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  4  8 12 16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mutatomic </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> typeof:  integer </span>
-<span class="r-in"><span><span class="co"># above is like x[1:3, 1:3] &lt;- -1:-9, but using pass-by-reference</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="va">obj2</span> <span class="op">&lt;-</span> <span class="fu">gen_mat</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">obj</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      a b  c  a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1 5  9 13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 2 6 10 14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 3 7 11 15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 4 8 12 16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mutatomic </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> typeof:  integer </span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ss_set</span><span class="op">(</span><span class="va">obj</span>, <span class="fu"><a href="nest.html">n</a></span><span class="op">(</span><span class="st">"a"</span><span class="op">)</span>, <span class="fl">2L</span>, rp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">:</span><span class="op">-</span><span class="fl">4</span>, <span class="op">-</span><span class="fl">5</span><span class="op">:</span><span class="op">-</span><span class="fl">8</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">obj2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       a b  c  a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -1 5  9 -5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -2 6 10 -6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -3 7 11 -7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -4 8 12 -8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mutatomic </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> typeof:  integer </span>
-<span class="r-in"><span><span class="co"># above is like x[, "a"] &lt;- cbind(-1:-4, -5:-8), but using pass-by-reference</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="va">obj2</span> <span class="op">&lt;-</span> <span class="fu">gen_mat</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">obj</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      a b  c  a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1 5  9 13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 2 6 10 14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 3 7 11 15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 4 8 12 16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mutatomic </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> typeof:  integer </span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ss_set</span><span class="op">(</span><span class="va">obj</span>, <span class="fu"><a href="nest.html">n</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="size.html">ndim</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span>, tf <span class="op">=</span> \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">-</span><span class="va">x</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">obj2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       a  b   c  a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -1 -5  -9 13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -2 -6 -10 14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -3 -7 -11 15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  4  8  12 16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mutatomic </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> typeof:  integer </span>
-<span class="r-in"><span><span class="co"># above is like x[1:3, 1:3] &lt;- -1 * x[1:3, 1:3], but using pass-by-reference</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">gen_array</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="mutatomic_class.html">as.mutatomic</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">64</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>,<span class="fl">4</span>,<span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="va">obj2</span> <span class="op">&lt;-</span> <span class="fu">gen_array</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">obj</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> , , 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2] [,3] [,4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]    1    5    9   13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]    2    6   10   14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]    3    7   11   15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]    4    8   12   16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     [,1] [,2] [,3]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Jan    1   25   81</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Feb    4   36  100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mar    9   49  121</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Apr    4    8   12</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> , , 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2] [,3] [,4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]   17   21   25   29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]   18   22   26   30</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]   19   23   27   31</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]   20   24   28   32</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> , , 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2] [,3] [,4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]   33   37   41   45</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]   34   38   42   46</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]   35   39   43   47</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]   36   40   44   48</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     [,1] [,2] [,3]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Jan   13   17   21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Feb   14   18   22</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mar   15   19   23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Apr   16   20   24</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mutatomic </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> typeof:  integer </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ss_set</span><span class="op">(</span><span class="va">obj</span>, <span class="fu"><a href="nest.html">n</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, rp <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">:</span><span class="op">-</span><span class="fl">12</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">obj2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu">gen_mutatomic</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># obj[1:2, 1:2, 1:2] &lt;- -1000:</span></span></span>
+<span class="r-in"><span><span class="fu">ss_set</span><span class="op">(</span><span class="va">obj</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, rp <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> coercing replacement to integer</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> , , 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2] [,3] [,4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]   -1   -4    9   13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]   -2   -5   10   14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]   -3   -6   11   15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]    4    8   12   16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1]  [,2] [,3]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Jan -1000 -1000    9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Feb -1000 -1000   10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mar     3     7   11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Apr     4     8   12</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> , , 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2] [,3] [,4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]   17   21   25   29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]   18   22   26   30</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]   19   23   27   31</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]   20   24   28   32</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> , , 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2] [,3] [,4]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]   -7  -10   41   45</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]   -8  -11   42   46</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]   -9  -12   43   47</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]   36   40   44   48</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1]  [,2] [,3]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Jan -1000 -1000   21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Feb -1000 -1000   22</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mar    15    19   23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Apr    16    20   24</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mutatomic </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> typeof:  integer </span>
-<span class="r-in"><span><span class="co"># above is like x[1:3, , 1:2] &lt;- -1:-12, but using pass-by-reference</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu">gen_mutatomic</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># obj[dim(obj)[1] - 1, dim(obj)[2] - 1, dim(obj)[3] -1] &lt;- -1000:</span></span></span>
+<span class="r-in"><span><span class="fu">ss_set</span><span class="op">(</span><span class="va">obj</span>, <span class="op">~</span> <span class="va">.N</span> <span class="op">-</span> <span class="fl">1</span>, rp <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> coercing replacement to integer</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> , , 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     [,1]  [,2] [,3]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Jan    1     5    9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Feb    2     6   10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mar    3 -1000   11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Apr    4     8   12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> , , 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     [,1] [,2] [,3]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Jan   13   17   21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Feb   14   18   22</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mar   15   19   23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Apr   16   20   24</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mutatomic </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> typeof:  integer </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">#############################################################################</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># data.table ====</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, b <span class="op">=</span> <span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span>, c <span class="op">=</span> <span class="fl">11</span><span class="op">:</span><span class="fl">20</span>, d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span> <span class="co"># notice that columns "a" and "c" are INTEGER (`int`)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Classes 'data.table' and 'data.frame':	10 obs. of  4 variables:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ a: int  1 2 3 4 5 6 7 8 9 10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ b: chr  "a" "b" "c" "d" ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ c: int  11 12 13 14 15 16 17 18 19 20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ d: Factor w/ 10 levels "a","b","c","d",..: 1 2 3 4 5 6 7 8 9 10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, ".internal.selfref")=&lt;pointer: 0x0000024c4d858d70&gt; </span>
-<span class="r-in"><span><span class="fu">tt_set</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">obj</span>, <span class="op">~</span>  <span class="op">(</span><span class="va">a</span> <span class="op">&gt;=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">(</span><span class="va">c</span> <span class="op">&lt;=</span> <span class="fl">17</span><span class="op">)</span>, <span class="va">is.numeric</span>,</span></span>
-<span class="r-in"><span>  tf <span class="op">=</span> <span class="va">sqrt</span> <span class="co"># WARNING: sqrt() results in `dbl`, but columns are `int`, so decimals lost</span></span></span>
+<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  a <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, b <span class="op">=</span> <span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span>, c <span class="op">=</span> <span class="fl">11</span><span class="op">:</span><span class="fl">20</span>, d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>1.414214 (type 'double') at RHS position 1 out-of-range(NA) or truncated (precision lost) when assigning to type 'integer' (column 1 named 'a')</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>3.464102 (type 'double') at RHS position 1 out-of-range(NA) or truncated (precision lost) when assigning to type 'integer' (column 3 named 'c')</span>
+<span class="r-in"><span><span class="fu">tt_set</span><span class="op">(</span><span class="va">obj</span>, <span class="op">~</span> <span class="va">a</span> <span class="op">&lt;</span> <span class="fl">5</span> <span class="op">&amp;</span> <span class="va">b</span> <span class="op">!=</span> <span class="st">"a"</span>, <span class="va">is.numeric</span>, tf <span class="op">=</span> \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a      b     c      d</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;int&gt; &lt;char&gt; &lt;int&gt; &lt;fctr&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1:     1      a    11      a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2:     1      b     3      b</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  3:     1      c     3      c</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  4:     2      d     3      d</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  5:     2      e     3      e</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  6:     2      f     4      f</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  7:     2      g     4      g</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  2:     4      b   144      b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3:     9      c   169      c</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  4:    16      d   196      d</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  5:     5      e    15      e</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  6:     6      f    16      f</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  7:     7      g    17      g</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  8:     8      h    18      h</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  9:     9      i    19      i</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10:    10      j    20      j</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, b <span class="op">=</span> <span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span>, c <span class="op">=</span> <span class="fl">11</span><span class="op">:</span><span class="fl">20</span>, d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">tt_set</span><span class="op">(</span><span class="va">obj</span>, col <span class="op">=</span> <span class="va">is.numeric</span>, tf <span class="op">=</span> <span class="va">as.numeric</span><span class="op">)</span> <span class="co"># first coerce type by whole columns</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Classes 'data.table' and 'data.frame':	10 obs. of  4 variables:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ a: num  1 2 3 4 5 6 7 8 9 10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ b: chr  "a" "b" "c" "d" ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ c: num  11 12 13 14 15 16 17 18 19 20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ d: Factor w/ 10 levels "a","b","c","d",..: 1 2 3 4 5 6 7 8 9 10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, ".internal.selfref")=&lt;pointer: 0x0000024c4d858d70&gt; </span>
-<span class="r-in"><span><span class="fu">tt_set</span><span class="op">(</span><span class="va">obj</span>, <span class="op">~</span>  <span class="op">(</span><span class="va">a</span> <span class="op">&gt;=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">(</span><span class="va">c</span> <span class="op">&lt;=</span> <span class="fl">17</span><span class="op">)</span>, <span class="va">is.numeric</span>,</span></span>
-<span class="r-in"><span>  tf <span class="op">=</span> <span class="va">sqrt</span> <span class="co"># SAFE: coercion performed by column first</span></span></span>
-<span class="r-in"><span><span class="op">)</span> </span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             a      b         c      d</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;num&gt; &lt;char&gt;     &lt;num&gt; &lt;fctr&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1:  1.000000      a 11.000000      a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2:  1.414214      b  3.464102      b</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  3:  1.732051      c  3.605551      c</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  4:  2.000000      d  3.741657      d</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  5:  2.236068      e  3.872983      e</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  6:  2.449490      f  4.000000      f</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  7:  2.645751      g  4.123106      g</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  8:  8.000000      h 18.000000      h</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  9:  9.000000      i 19.000000      i</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10: 10.000000      j 20.000000      j</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, b <span class="op">=</span> <span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span>, c <span class="op">=</span> <span class="fl">11</span><span class="op">:</span><span class="fl">20</span>, d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span> <span class="co"># notice that columns "a" and "c" are INTEGER (`int`)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Classes 'data.table' and 'data.frame':	10 obs. of  4 variables:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ a: int  1 2 3 4 5 6 7 8 9 10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ b: chr  "a" "b" "c" "d" ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ c: int  11 12 13 14 15 16 17 18 19 20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ d: Factor w/ 10 levels "a","b","c","d",..: 1 2 3 4 5 6 7 8 9 10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, ".internal.selfref")=&lt;pointer: 0x0000024c4d858d70&gt; </span>
-<span class="r-in"><span><span class="fu">tt_set</span><span class="op">(</span><span class="va">obj</span>,</span></span>
-<span class="r-in"><span>        col <span class="op">=</span> <span class="va">is.numeric</span>,</span></span>
-<span class="r-in"><span>        tf <span class="op">=</span> <span class="va">sqrt</span> <span class="co"># SAFE: obs = NULL, so coercion performed</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">obj</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Classes 'data.table' and 'data.frame':	10 obs. of  4 variables:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ a: num  1 1.41 1.73 2 2.24 ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ b: chr  "a" "b" "c" "d" ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ c: num  3.32 3.46 3.61 3.74 3.87 ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ d: Factor w/ 10 levels "a","b","c","d",..: 1 2 3 4 5 6 7 8 9 10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, ".internal.selfref")=&lt;pointer: 0x0000024c4d858d70&gt; </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

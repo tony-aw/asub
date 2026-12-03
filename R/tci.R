@@ -23,7 +23,7 @@
 #' indicating if the user knows a-priori that the relevant names of `x` are unique. \cr
 #' If set to `TRUE`, speed may increase. \cr
 #' But specifying `TRUE` when the relevant names are not unique will result in incorrect output.
-#' @param extra_vars extra variables that the formula can have access to.
+#' @param data a `data.frame` for additional variables that the formula can evaluate.
 #' @param .abortcall environment where the error message is passed to.
 #' 
 #'
@@ -69,6 +69,10 @@ tci_bool <- function(indx, n, use = 1L, .abortcall = sys.call()) {
 #' @rdname developer_tci
 #' @export
 tci_int <- function(indx, n, use = 1L, chkdup = FALSE, .abortcall = sys.call()) {
+  
+  if(!is.null(dim(indx))) {
+    stop(simpleError("dimensional integers not allowed", call = .abortcall))
+  }
   
   if(.any_badindx(indx, n)) {
     stop(simpleError("integers must be >= 1 and <= bounds", call = .abortcall))
@@ -128,7 +132,7 @@ tci_chr <- function(
 
 #' @rdname developer_tci
 #' @export
-tci_formula <- function(form, m, n, nms, extra_vars = NULL, .abortcall) {
+tci_formula <- function(form, m, n, nms, data = NULL, .abortcall) {
   
   keywords <- list(
     .M = m,
@@ -138,8 +142,14 @@ tci_formula <- function(form, m, n, nms, extra_vars = NULL, .abortcall) {
     .bi = \(...) .keyword_bi(list(...),  n),
     .ptrn = \(ptrn, start = 1L, end = n) .keyword_ptrn(ptrn, start, end, n)
   )
-  if(!is.null(extra_vars)) {
-    keywords <- c(keywords, as.list(extra_vars))
+  if(!is.null(data)) {
+    if(!is.data.frame(data)) {
+      stop(simpleError("`data` must be a data.frame", call = .abortcall))
+    }
+    vars <- all.vars(form)
+    vars <- intersect(vars, names(data))
+    vars <- collapse::get_vars(data, vars, return = "data")
+    keywords <- c(keywords, as.list(vars))
   }
   
   if(!is.formula(form)) {

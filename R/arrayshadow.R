@@ -1,10 +1,10 @@
 #' @keywords internal
 #' @noRd
-cast_ArrayShadow <- function(type, length, dim, names, dimnames, comment, oldClass) {
+.new_ArrayShadow <- function(type, length, dim, names, dimnames, comment, oldClass) {
   structure(vector(type, 1L), 
             shadow_len = length,
             shadow_dim = dim,
-            shadow_nms = names,
+            shadow_names = names,
             shadow_dimnames = dimnames,
             comment = comment,
             class = c("ArrayShadow", oldClass))
@@ -13,7 +13,7 @@ cast_ArrayShadow <- function(type, length, dim, names, dimnames, comment, oldCla
 
 #' @keywords internal
 #' @noRd
-cast_ArrayShadow2 <- function(x_expr, env) {
+.cast_ArrayShadow <- function(x_expr, env) {
   
   meta_expr <- substitute(
     list(
@@ -36,7 +36,7 @@ cast_ArrayShadow2 <- function(x_expr, env) {
   x_comment <- x_meta$comment
   x_oldClass <- x_meta$oldClass
   
-  x_shadow <- cast_ArrayShadow(
+  x_shadow <- .new_ArrayShadow(
     x_type, x_len, x_dim, x_names, x_dimnames, x_comment, x_oldClass
   )
   return(x_shadow)
@@ -51,7 +51,7 @@ length.ArrayShadow <- function(x) {
 
 #' @export
 names.ArrayShadow <- function(x) {
-  attr(x, "shadow_nms")
+  attr(x, "shadow_names")
 }
 
 #' @export
@@ -63,5 +63,3 @@ dim.ArrayShadow <- function(x) {
 dimnames.ArrayShadow <- function(x) {
   attr(x, "shadow_dimnames")
 }
-
-

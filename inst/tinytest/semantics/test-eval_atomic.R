@@ -237,31 +237,69 @@ enumerate <- enumerate + 12L
 
 
 
-# check no unnecessary copies ====
-.rcpp_address <- asub:::.rcpp_address
-y <- matrix(rnorm(1e6), 1e4, 100)
-ii_mod(y, 1, rp = -1)
-address1 <- .rcpp_address(y) # get address after first change
-ii_mod(y, 2, rp = -2)
-address2 <- .rcpp_address(y)
+# check direct atomic subsets of lists ====
+expected <- out <- list(
+  x = matrix(1:20, 5, 4),
+  y = matrix(1:20, 4, 5)
+)
+expected[["x"]][1:2] <- -1
+ii_mod(out[["x"]], 1:2, rp = -1)
 expect_equal(
-  address1, address2
+  expected, out 
 )
 
-ss_mod(y, 1, rp = -1)
-address1 <- .rcpp_address(y) # get address after first change
-ss_mod(y, 2, rp = -2)
-address2 <- .rcpp_address(y)
+expected <- out <- list(
+  x = matrix(1:20, 5, 4),
+  y = matrix(1:20, 4, 5)
+)
+expected[["x"]][1:2, 1:2] <- -1
+ss_mod(out[["x"]], 1:2, rp = -1)
 expect_equal(
-  address1, address2
+  expected, out 
 )
 
-tt_mod(y, 2, 2, rp = -1)
-address1 <- .rcpp_address(y) # get address after first change
-tt_mod(y, 3, 3, rp = -2)
-address2 <- .rcpp_address(y)
+expected <- out <- list(
+  x = matrix(1:20, 5, 4),
+  y = matrix(1:20, 4, 5)
+)
+expected[["x"]][1:2, 1:2] <- -1
+tt_mod(out[["x"]], 1:2, 1:2, rp = -1)
 expect_equal(
-  address1, address2
+  expected, out 
+)
+
+enumerate <- enumerate + 3L
+
+
+# check recursive atomic subsets of lists ====
+expected <- out <- list(
+  list1 = list(x = matrix(1:20, 5, 4), y = matrix(1:20, 4, 5)),
+  list2 = list(letters)
+)
+expected[[c(1,1)]][1:2] <- -1
+ii_mod(out[[c(1,1)]], 1:2, rp = -1)
+expect_equal(
+  expected, out 
+)
+
+expected <- out <- list(
+  list1 = list(x = matrix(1:20, 5, 4), y = matrix(1:20, 4, 5)),
+  list2 = list(letters)
+)
+expected[[c(1,1)]][1:2, 1:2] <- -1
+ss_mod(out[[c(1,1)]], 1:2, rp = -1)
+expect_equal(
+  expected, out 
+)
+
+expected <- out <- list(
+  list1 = list(x = matrix(1:20, 5, 4), y = matrix(1:20, 4, 5)),
+  list2 = list(letters)
+)
+expected[[c(1,1)]][1:2, 1:2] <- -1
+tt_mod(out[[c(1,1)]], 1:2, 1:2, rp = -1)
+expect_equal(
+  expected, out 
 )
 
 enumerate <- enumerate + 3L
@@ -281,4 +319,50 @@ expect_silent(
 )
 
 enumerate <- enumerate + 3L
+
+
+
+# check functions on input is applied to input itself, and not its shadow ====
+y <- matrix(sample(-255:255, 500^2, TRUE), 500, 500)
+expected <- out <- as.vector(y)
+ind <- which(expected > 1)
+ii_mod(expected, ind, rp = -1)
+ii_mod(out, out > 1, rp = -1)
+expect_equal(
+  expected, out
+)
+
+expected <- out <- y
+ind <- list(2:dim(y)[1], 2:dim(y)[2])
+ss_mod(expected, ind, rp = -1)
+ss_mod(out, list(2:dim(out)[1], 2:dim(out)[2]), rp = -1)
+expect_equal(
+  expected, out
+)
+
+expected <- out <- y
+irow <- 2:dim(y)[1]
+icol <- 2:dim(y)[2]
+tt_mod(expected, irow, icol, rp = -1)
+tt_mod(out, 2:dim(out)[1], 2:dim(out)[2], rp = -1)
+expect_equal(
+  expected, out
+)
+
+enumerate <- enumerate + 3L
+
+
+# check evaluation when input is also its own indices ====
+y <- mutatomic(1:1e6)
+y <- unclass(y)
+expected <- out <- y
+ind <- data.table::copy(y)
+ii_mod(expected, ind, rp = -1)
+ii_mod(out, out, rp = -1)
+expect_equal(
+  expected, out
+)
+
+
+# check 
 

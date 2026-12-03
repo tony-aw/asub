@@ -88,16 +88,6 @@
 
 #' @keywords internal
 #' @noRd
-.with_internal <- function(data, form, abortcall) {
-  env <- environment(form)
-  out <- eval(form[[2L]], data, enclos = env)
-  environment(form) <- NULL
-  return(out)
-}
-
-
-#' @keywords internal
-#' @noRd
 .internal_check_dots <- function(dots.list, abortcall) {
   # this check will not take much performance
   if(length(dots.list) > 0L) {

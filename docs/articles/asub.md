@@ -21,16 +21,13 @@ performance.
 Some nice properties of these functions include, but are not limited to,
 the following:  
   
-1) Performing dimensional subset operations on an array using `[` and
-`[<-`, requires a-priori knowledge on the number of dimensions the array
-has;  
-The ‘asub’ functions work on any arbitrary dimensions without requiring
-such prior knowledge.  
+1) Programmatic sub-set operations on arrays without wasteful use of
+[`do.call()`](https://rdrr.io/r/base/do.call.html).  
   
-2) The `[` and `[<-` operators use different rule-sets for different
-data.frame-like types (data.frames, data.tables, tibbles, tidytables,
-etc.);  
-The ‘asub’ functions use the same rule-sets for the different
+2) The `[` and `[<-` operators use different syntax- and modification
+semantics rule-sets for different data.frame-like types (data.frames,
+data.tables, tibbles, tidytables, etc.);  
+The ‘asub’ functions use the same consistent rule-sets for the different
 data.frame-like types.  
   
 3) Unlike the `[` and `[<-` operators, the ‘asub’ functions will operate
@@ -177,118 +174,14 @@ but for all types supported by ‘asub’.
 
  
 
-## Arrays: sub-setting unknown number of dimensions
+## Arrays: Programming
 
 ### Introduction
 
-In order to perform subset operations on some array `x` with the square
-brackets operator (`[`, `[<-`), one needs to know how many dimensions it
-has. I.e. `x[i, j, k]` for a 3D array and `x[i, j, k, l]` for a 4D
-array. Using `x[i, j, k]` on an array with 4 dimensions produces an
-error, since the number of indices or empty arguments does not conform
-to the number of dimensions. Thus if the number of dimensions of an
-array is not known a-priori, using `[` and `[<-` becomes extremely
-convoluted.
-
-‘asub’ provides a set of methods for atomic and recursive arrays, which
-require no prior knowledge on the number of dimensions:
-
-- `ss_x` to extract subsets
-- `ss_mod` to modify an object using R’s native semantics
-- `ss_set` to modify an object by reference.
-
-These methods use the `s, use` argument pair to specify indices for
-subset operations.
-
- 
-
-### General usage
-
-`s` and `use` must be specified as follows:
-
-- The `s` argument must be a list, specifying the subscripts
-  (i.e. dimensional indices).
-- The `use` argument must be an integer vector, specifying the
-  dimensions for which `s` holds. Negative integers will invert indices
-  (i.e. select all indices for that dimension *except* the specified
-  ones).
-
-To minimize keystrokes, ‘asub’ provides the
-[`n()`](https://tony-aw.github.io/asub/reference/nest.md) function,
-which is short-hand for [`list()`](https://rdrr.io/r/base/list.html);
-[`n()`](https://tony-aw.github.io/asub/reference/nest.md) *nests*
-multiple objects together, just like
-[`c()`](https://rdrr.io/r/base/c.html) concatenates multiple objects
-together.
-
-Here’s an examples where `s` is given as a list (using
-[`n()`](https://tony-aw.github.io/asub/reference/nest.md)), where we
-select rows `1:3` and *remove* columns `c("a", "b")`:
-
-``` r
-
-# create array:
-x <- array(
-  1:27, # data
-  dim = c(5,4,3),
-  dimnames = list(NULL, c("a", "b", "b"), NULL)
-)
-
-# subset with base 'R':
-x[1:3, setdiff(dimnames(x)[[2]], c("a", "b")), , drop = FALSE]
-
-# subset with 'asub':
-# Note: s = n(1:3, c("a", "b")), use = c(1, -2)
-ss_x(x, n(1:3, c("a", "b")), c(1, -2))
-```
-
-In all `ss_` methods, the input variable (in this case “x”) is the first
-argument, `s` is the second argument, and `use` is the third argument.
-
- 
-
-### Simplified usage
-
-By default, `use = Inf`, which is equivalent to
-`use = 1:length(dim(x))`. Similarly, `use = -Inf` is equivalent to
-`use = -1:-length(dim(x))`, used for removing specified subscripts from
-all indices.
-
-If the subscripts are the same for all dimensions specified in `use`,
-`s` can also be given as an atomic vector.
-
-Examples where `s` can be given as a simple atomic vector, with the same
-array as before.
-
-``` r
-
-# specify rows 1:3:
-x[1:3, , , drop = FALSE] # base 'R'
-ss_x(x, 1:3, 1L) # asub
-
-# specify ALL columns "a" and "b":
-x[, lapply(c("a", "b"), \(i)which(dimnames(x)[[2L]] == i)) |> unlist(), , drop = FALSE] # base 'R'
-ss_x(x, c("a", "b"), 2L) # asub
-
-# specify subscripts 1:2 of all dimensions:
-x[1:2, 1:2, 1:2, drop = FALSE] # base 'R'
-ss_x(x, 1:2) # asub
-
-# remove columns 1:2:
-x[, -1:-2, , drop = FALSE] # base 'R'
-ss_x(x, 1:2, -2L) # asub
-
-# remove subscripts 1:2 of all dimensions:
-x[-1:-2, -1:-2, -1:-2, drop = FALSE] # base 'R'
-ss_x(x, 1:2, -Inf) # asub
-```
-
-Notice that the methods from ‘asub’ are actually *shorter* to type than
-their base ‘R’ equivalents.
-
- 
-
-### Advanced Indexing
+Programmatically performing sub-set operations on arrays in base ‘R’ can
+be quite convoluted. ‘asub’ makes programmatically performing sub-set
+operations on arrays much more streamlined. Instead of giving a lengthy
+lecture, some straight examples are given here instead.
 
 Consider the following array:
 
@@ -296,65 +189,68 @@ Consider the following array:
 x <- array(1:(prod(5:3)), 5:3, list(letters[1:5], LETTERS[1:4], month.abb[1:3]))
 ```
 
-Extracting the first 2 elements of each dimension of this array is
-relatively easy in base ‘R’:
+Let’s extract the first 2 elements of each dimension from the above
+array, and compare the base ‘R’ syntax with that of ‘asub’:
 
 ``` r
-x[1:2, 1:2, 1:2]
+# base 'R':
+x[1:2, 1:2, 1:2, drop = FALSE]
+
+# 'asub' (no need to know how many dimensions the array has!):
+ss_x(x, 1:2)
 ```
 
-But suppose you wish to extract the **last** 2 elements of each
-dimension. In base ‘R’, you would have to do something like this:
+Let’s extract all elements *except* those with an “a” in their rownames,
+“A” in their colnames, and “Jan” in the dimnames of the third dimension;
+note that [`n()`](https://tony-aw.github.io/asub/reference/nest.md)
+(which stands for “nest”) is short-hand for
+[`list()`](https://rdrr.io/r/base/list.html):
 
 ``` r
+# base 'R':
+x[!dimnames(x)[[1L]] %in% "a",
+  !dimnames(x)[[2L]] %in% "A",
+  !dimnames(x)[[3L]] %in% "Jan",
+  drop = FALSE]
+
+# 'asub' (-Inf means: all except these elements):
+ss_x(x, n("a", "A", "Jan"), -Inf)
+```
+
+Let’s extract the *last* 2 elements of each dimension in the above
+array, and compare the base ‘R’ syntax with that of ‘asub’ - notice
+‘asub’ allows using keywords to make your life easier:
+
+``` r
+# base 'R':
 x[c(dim(x)[1] - 1, dim(x)[1]),
   c(dim(x)[2] - 1, dim(x)[2]),
   c(dim(x)[3] - 1, dim(x)[3]),
   drop = FALSE]
+
+# 'asub' (no need to know how many dimensions the array has!):
+ss_x(x, ~ (.N-1):.N) # formula allows using keywords
 ```
 
-‘asub’ allows indexing by **keywords** via a formula, which allows one
-to do more advanced sub-setting operations. We can do the above
-operations using keywords in a few ways:
-
-``` r
-ss_x(x, ~ (.N-1):.N)
-
-ss_x(x, ~ .bi(-2:-1))
-```
-
-‘asub’ allows users to specify indices by using keywords in a formula,
-like just shown; the following keywords are available:
-
-- `.M`: the given margin/dimension; 0 if not relevant.
-- `.Nms`: the (dim)names at the given margin.
-- `.N`: the size of a given dimension (if `.M` is not 0) or else the
-  length of `x`.
-- `.I`: equal to `seq_len(.N)`.
-- `.bi(...)`: a function to specify bilateral indices.
-- `.ptrn()`: a function to specify a recurring pattern.
-
- 
-
-Let’s use keywords to select all sub-sets whose dimnames contains a “a”,
-“A”, “e” or “E”, and compare it to how to do it in base ‘R’:
+And finally, let’s extract all elements whose `dimnames` have an “a” or
+“e” in them:
 
 ``` r
 library(stringi)
 
-p <- "a|A|e|E"
-# in base R:
-x[stri_detect(dimnames(x)[[1]], regex = p),
-  stri_detect(dimnames(x)[[2]], regex = p),
-  stri_detect(dimnames(x)[[3]], regex = p),
+# base 'R':
+x[stri_detect(dimnames(x)[[1L]], regex = "a|e", case_insensitive = TRUE),
+  stri_detect(dimnames(x)[[2L]], regex = "a|e", case_insensitive = TRUE),
+  stri_detect(dimnames(x)[[3L]], regex = "a|e", case_insensitive = TRUE),
   drop = FALSE]
 
-# using 'asub':
-ss_x(x, ~ stri_detect(.Nms, regex = p))
+# 'asub' (no need to know how many dimensions the array has!):
+ss_x(x, ~ stri_detect(.Nms, regex = "a|e", case_insensitive = TRUE))
 ```
 
-Keywords are available for vectors, arrays, and also data.frame-like
-objects.
+Using ‘asub’ it’s not just shorter to write, but it also works for
+arrays of any dimensionality. It’s also about as fast as base ‘R’
+(though ‘asub’ does have a bit more overhead than base ‘R’).
 
  
 

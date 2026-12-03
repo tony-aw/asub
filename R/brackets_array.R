@@ -89,7 +89,6 @@
   ) # Note: ci_ss will already ensure the subs are integers.
   
   if(!missing(tf)) {
-    if(!is.function(tf)) stop(simpleError("`tf` must be a function", call = abortcall))
     rp <- tf(.arr_x(x, lst, abortcall))
   }
   rp <- .internal_coerce_rp(x, rp, abortcall)
@@ -112,6 +111,8 @@
 #' @noRd
 .rcpp_set_array_d <- function(x, rp, lst, x.dim, abortcall) {
   dimcumprod <- as.double(cumprod(x.dim))
+  
+  lst <- lapply(lst, as.integer)
   
   .rcpp_set_array_d_atomic(x, lst, dimcumprod, rp)
   return(invisible(NULL))

@@ -191,7 +191,7 @@ f_out.1d <- function(x, s, d) {
 
 
 sb_test <- function(x, ...) {
-  rp <- lapply(ss_x.default(x, ...), \(x) x * -1)
+  rp <- lapply(ss_x(x, ...), \(x) x * -1)
   
   out <- x
   ss_mod(out, ..., rp = rp)

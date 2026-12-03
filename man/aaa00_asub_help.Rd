@@ -16,9 +16,9 @@ These functions supports array-like objects (including matrices and 1d vectors),
 
 Some nice properties of these functions include, but are not limited to, the following:
 \enumerate{
-\item Performing dimensional subset operations on an array using \code{[} and \verb{[<-},    requires a-priori knowledge on the number of dimensions the array has; \cr    The 'asub' functions work on any arbitrary dimensions without requiring such prior knowledge.
-\item The \code{[} and \verb{[<-} operators use different rule-sets for different data.frame-like types
-(data.frames, data.tables, tibbles, tidytables, etc.); \cr    The 'asub' functions use the same rule-sets for the different data.frame-like types.
+\item Programmatic sub-set operations on arrays without wasteful use of \code{do.call()}.
+\item The \code{[} and \verb{[<-} operators use different syntax- and modification semantics rule-sets for different data.frame-like types
+(data.frames, data.tables, tibbles, tidytables, etc.); \cr    The 'asub' functions use the same consistent rule-sets for the different data.frame-like types.
 \item Unlike the \code{[} and \verb{[<-} operators,    the 'asub' functions will operate on duplicate names
 (not just the first match),    use consistent syntax for inverting indices,    give an error for out-of-bounds indices,    and support the use of advanced indices through formulas.
 \item The \verb{[<-} operator only supports native copy-on-modify semantics for most classes; \cr    The 'asub' functions provide explicit pass-by-reference semantics as well as R's native semantics,    and do so safely and memory efficiently.
@@ -112,50 +112,6 @@ and vice-versa.
 taking into account the order and any duplicate values of both vectors.
 \item Computing indices: \cr
 \link{idx_by} to compute grouped indices. \cr \cr
-}
-}
-
-\section{Properties Details}{
-
-The alternative sub-setting methods and functions provided by 'asub'
-have the following properties:
-\itemize{
-\item \bold{Programmatically friendly}:
-\itemize{
-\item Unlike base \code{[},
-it's not required to know the number of dimensions of an array a-priori,
-to perform subset-operations on an array.
-\item Missing arguments can be filled with \code{NULL},
-instead of using dark magic like \code{base::quote(expr =    )}.
-\item No Non-standard evaluation.
-\item Functions are pipe-friendly.
-\item No (silent) vector recycling.
-\item Extracting and removing subsets uses the same syntax.
-}
-\item \bold{Class consistent}:
-\itemize{
-\item sub-setting of multi-dimensional objects by specifying dimensions
-(i.e. rows, columns, ...)
-use \code{drop = FALSE}. \cr
-So matrix in, matrix out.
-\item The methods deliver the same results for
-data.frames, data.tables, tibbles, and tidytables. \cr
-No longer does one have to re-learn the different brackets-based sub-setting rules
-for different types of data.frame-like objects. \cr
-Powered by the subclass agnostic 'C'-code from 'collapse' and 'data.table'.
-}
-\item \bold{Careful handling of names}:
-\itemize{
-\item Sub-setting an object by index names returns ALL matches with the given names,
-not just the first.
-\item Data.frame-like objects are forced to have unique column names.
-}
-\item \bold{Concise function and argument names}.
-\item \bold{Performance & Energy aware}: \cr
-Despite the many checks performed, the functions are kept reasonably speedy,
-through the use of the 'Rcpp', 'collapse', and 'data.table' R-packages. \cr
-The functions were also made to be as memory efficient as reasonably possible,
-to lower the carbon footprint of this package. \cr \cr
 }
 }
 

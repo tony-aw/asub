@@ -1,72 +1,35 @@
 
 
-# mutatomic objects ====
 
-gen_mat <- function() {
-  obj <- as.mutatomic(matrix(1:16, ncol = 4))
-  colnames(obj) <- c("a", "b", "c", "a")
-  return(obj)
+# mutatomic ====
+
+gen_mutatomic <- function() {
+  mutatomic(1:24, dim = 4:2, dimnames = list(month.abb[1:4], NULL, NULL))
 }
 
-obj <- obj2 <- gen_mat()
+obj <- gen_mutatomic()
+# obj[1:3, , 1] <- (obj[1:3, , 1])^2:
+ss_set(obj, n(1:3, 1), c(1, 3), tf = \(x) x^2)
 print(obj)
 
-ss_set(obj, n(1:3), 1:ndim(obj), rp = -1:-9)
-print(obj2)
-# above is like x[1:3, 1:3] <- -1:-9, but using pass-by-reference
-
-obj <- obj2 <- gen_mat()
-obj
-
-ss_set(obj, n("a"), 2L, rp = cbind(-1:-4, -5:-8))
-print(obj2)
-# above is like x[, "a"] <- cbind(-1:-4, -5:-8), but using pass-by-reference
-
-obj <- obj2 <- gen_mat()
-obj
-
-ss_set(obj, n(1:3), 1:ndim(obj), tf = \(x) -x)
-print(obj2)
-# above is like x[1:3, 1:3] <- -1 * x[1:3, 1:3], but using pass-by-reference
+obj <- gen_mutatomic()
+# obj[1:2, 1:2, 1:2] <- -1000:
+ss_set(obj, 1:2, rp = -1000)
+print(obj)
 
 
-gen_array <- function() {
-  as.mutatomic(array(1:64, c(4,4,3)))
-}
-obj <- obj2 <- gen_array()
-obj
+obj <- gen_mutatomic()
+# obj[dim(obj)[1] - 1, dim(obj)[2] - 1, dim(obj)[3] -1] <- -1000:
+ss_set(obj, ~ .N - 1, rp = -1000)
+print(obj)
 
-ss_set(obj, n(1:3, 1:2, c(1, 3)), 1:3, rp = -1:-12)
-print(obj2)
-# above is like x[1:3, , 1:2] <- -1:-12, but using pass-by-reference
-
-
-
-#############################################################################
 
 # data.table ====
-
-obj <- data.table::data.table(a = 1:10, b = letters[1:10], c = 11:20, d = factor(letters[1:10]))
-str(obj) # notice that columns "a" and "c" are INTEGER (`int`)
-tt_set(
-  obj, ~  (a >= 2) & (c <= 17), is.numeric,
-  tf = sqrt # WARNING: sqrt() results in `dbl`, but columns are `int`, so decimals lost
+obj <- data.table::data.table(
+  a = 1:10, b = letters[1:10], c = 11:20, d = factor(letters[1:10])
 )
+tt_set(obj, ~ a < 5 & b != "a", is.numeric, tf = \(x) x^2)
 print(obj)
 
-obj <- data.table::data.table(a = 1:10, b = letters[1:10], c = 11:20, d = factor(letters[1:10]))
-tt_set(obj, col = is.numeric, tf = as.numeric) # first coerce type by whole columns
-str(obj)
-tt_set(obj, ~  (a >= 2) & (c <= 17), is.numeric,
-  tf = sqrt # SAFE: coercion performed by column first
-) 
-print(obj)
 
-obj <- data.table::data.table(a = 1:10, b = letters[1:10], c = 11:20, d = factor(letters[1:10]))
-str(obj) # notice that columns "a" and "c" are INTEGER (`int`)
-tt_set(obj,
-        col = is.numeric,
-        tf = sqrt # SAFE: obs = NULL, so coercion performed
-)
-str(obj)
 

@@ -44,7 +44,6 @@ dropl <- function(x) {
 
 
 
-
 #' @keywords internal
 #' @noRd
 .funply <- function(tf) {
@@ -53,3 +52,4 @@ dropl <- function(x) {
   }
   return(function(x) { lapply(x, tf) } )
 }
+

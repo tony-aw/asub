@@ -182,9 +182,9 @@ sys.source(file.path(getwd(), "source", "sourcetest-errors-i.R"), envir = enviro
 sb_test <- function(...)ss_mod(..., tf = \(x)x[1])
 sys.source(file.path(getwd(), "source", "sourcetest-errors-ss.R"), envir = environment())
 
-
+x <- 1:10
 expect_error(
-  ii_mod(1:10, i = 1, tf = "foo"),
+  ii_mod(x, i = 1, tf = "foo"),
   pattern = "`tf` must be a function"
 )
 

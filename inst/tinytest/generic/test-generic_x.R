@@ -106,7 +106,7 @@ f_expect.matrix <- f_expect.2d <- function(x, row = NULL, col = NULL) {
   return(x[row, col, drop = FALSE])
 }
 f_out.matrix <- ss_x
-f_out.2d <- ss_x.default
+f_out.2d <- ss_x
 f_expect.1d <- function(x, i) {
   i <- indx_x(i, x, dimnames(x)[[1]], length(x))
   return(x[i, drop = FALSE])
@@ -118,7 +118,7 @@ pre_subset_1d <- function(x, i) {
   return(indx_x(i, x, names(x), length(x)))
 }
 
-sb_test <- ss_x.default
+sb_test <- ss_x
 
 f_expect.arbitrary <- function(x, i, j, l) {
   i <- indx_x(i, x, rownames(x), nrow(x))

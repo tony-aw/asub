@@ -46,9 +46,6 @@ ci_ii <- function(
   if(abs(use) > 1) {
     message(simpleMessage("only the sign of `use` will be used", call = .abortcall))
   }
-  if(!is.null(dim(i))) {
-    stop(simpleError("`i` must be a simple vector", call = .abortcall))
-  }
   
   n.i <- length(i)
   
@@ -90,29 +87,13 @@ ci_ii <- function(
 ci_margin <- function(
     x, slice = NULL, margin, use = 1L, chkdup = FALSE, uniquely_named = FALSE, .abortcall = sys.call()
 ) {
-
-  if(is.null(dim(x))) {
-    stop(simpleError("`x` has no dimensions", call = .abortcall))
-  }
   
-  n.slice <- length(slice)
+  y <- .cast_ArrayShadow(substitute(x), parent.frame())
   
-  
-  if(n.slice == 0L) {
-    return(tci_zerolen(dim(x)[margin], use))
-  }
-  
-  if(is.formula(slice)) {
-    slice <- tci_formula(slice, margin, dim(x)[margin], dimnames(x)[[margin]], NULL, .abortcall)
-  }
-  
-  if(is.atomic(slice)) {
-    dlen <- dim(x)[margin]
-    dnames <- dimnames(x)[[margin]]
-    return(tci_atomic(slice, dlen, dnames, use, chkdup, uniquely_named, .abortcall))
-  }
-
-  .indx_stop(.abortcall)
+  out <- .ci_margin(
+    dim(y), dimnames(y), slice, margin, use, chkdup, uniquely_named, .abortcall
+  )
+  return(out)
 }
 
 
@@ -122,6 +103,8 @@ ci_margin <- function(
 ci_ss <- function(
     x, s = NULL, use = Inf, chkdup = FALSE, uniquely_named = FALSE, .abortcall = sys.call()
 ) {
+  
+  x <- .cast_ArrayShadow(substitute(x), parent.frame())
   
   # translate `use` from special cases:
   if(.C_is_missing_idx(use)) {
@@ -139,7 +122,7 @@ ci_ss <- function(
     return(lst)
   }
   
-  .ci_ss_check(x, s, d, ndim(x), .abortcall)
+  .ci_ss_check(dim(x), dimnames(x), s, d, ndim(x), .abortcall)
   
   # remove missing indices:
   if(is.list(s)) {
@@ -153,13 +136,13 @@ ci_ss <- function(
   
   
   if(length(d) == 1L || !is.list(s)) {
-    return(.ci_ss.atomic(x, s, d, use, chkdup, uniquely_named, .abortcall))
+    return(.ci_ss.atomic(dim(x), dimnames(x), s, d, use, chkdup, uniquely_named, .abortcall))
   }
   else if(length(s) == 1L) {
-    return(.ci_ss.atomic(x, s[[1L]], d, use, chkdup, uniquely_named, .abortcall))
+    return(.ci_ss.atomic(dim(x), dimnames(x), s[[1L]], d, use, chkdup, uniquely_named, .abortcall))
   }
   else {
-    return(.ci_ss0(x, s, d, use, chkdup, uniquely_named, .abortcall))
+    return(.ci_ss0(dim(x), dimnames(x), s, d, use, chkdup, uniquely_named, .abortcall))
   }
 }
 

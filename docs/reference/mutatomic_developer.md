@@ -54,7 +54,7 @@ testfun1(x)
 is.mutatomic(x)
 #> [1] TRUE
 print(x)
-#>  [1]  9  1  6  8  2 10  3  7  4  5
+#>  [1]  2  8 10  6  7  1  5  3  4  9
 #> mutatomic 
 #> typeof:  integer 
 ```

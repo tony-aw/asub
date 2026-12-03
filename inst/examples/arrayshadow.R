@@ -1,4 +1,4 @@
-x <- array(1:27, c(3,3,3))
-cast_ArrayShadow(
-  typeof(x), length(x), dim(x), names(x), dimnames(x), comment(x), oldClass(x)
-)
+x <- array(rnorm(3*3*3), c(3,3,3))
+y <- cast_ArrayShadow(substitute(x), environment())
+length(y) == length(x)
+length(y) == length(x)

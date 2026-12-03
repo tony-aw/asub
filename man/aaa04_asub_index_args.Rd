@@ -73,6 +73,7 @@ If \code{i} is a function, it corresponds to the following:
 
 \ifelse{html}{\figure{class-atomic_array-blue.svg}{options: alt='[class: atomic array]'}}{\link[=asub_index_args]{class: atomic array}} \cr
 \ifelse{html}{\figure{class-recursive_array-blue.svg}{options: alt='[class: recursive array]'}}{\link[=asub_index_args]{class: recursive array}} \cr
+
 The \verb{s, use} argument pair, inspired by the
 \code{abind::}\link[abind]{asub} function from the 'abind' package,
 is the primary indexing argument for sub-set operations on atomic arrays or recursive arrays. \cr
@@ -96,18 +97,12 @@ Specifically, the \code{use} argument can be any of the following:
 \code{use} is not allowed to have any duplicate values,
 nor is it allowed to include zero (\code{0})\code{.} \cr
 The default value for \code{use} is \code{Inf}. \cr
-
-\code{s} must be a list of the same length as \code{use},
-a list of length 1,
-or an atomic vector. \cr
-If \code{s} is a list of length 1,
-it is internally recycled to become the same length as \code{use}. \cr
-If \code{s} is an atomic vector,
-it is internally treated as \code{list(s)},
-and (as with the previous case) recycled to become the same length as \code{use}. \cr
 \cr
-Each element of \code{s} when \code{s} is a list, or \code{s} as a whole when \code{s} is atomic,
-can be any of the following:
+
+\bold{General usage of \code{s}} \cr
+\cr
+\code{s} must be a list of the same length as \code{use}. \cr
+Each element of \code{s} can be any of the following:
 \itemize{
 \item \code{NULL} or \code{0L}, which corresponds to a missing index argument.
 \item a vector of length 0,
@@ -122,37 +117,56 @@ ALL the corresponding indices will be selected for the operation.
 \item a formula; see \link{keywords}. \cr \cr
 }
 
-\bold{EXAMPLES} \cr
+To keep the syntax short,
+the user can use the \link{n} function instead of \code{list()} to specify \code{s}. \cr
+
 Here are some examples for clarity,
 using an atomic array \code{x} of 3 dimensions. \cr
-\cr
-Examples with \code{s} as atomic vector:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{
-# extract the first 10 columns:
-ss_x(x, 1:10, 2)                 # ==> x[ , 1:10, , drop = FALSE]
+# extract first 10 rows, all columns, and first 5 layers:
+ss_x(x, n(1:10, 0L, 1:5))        # ==> x[1:10, , 1:5, drop = FALSE]
 
+# remove first 10 rows & first 5 layers, but keep the columns:
+ss_x(x, n(1:10, 0L, 1:5), -Inf)  # ==> x[-1:-10, , -1:-5, drop = FALSE]
+
+# extract first 10 rows, extract all columns, and *remove* first 5 layers:
+ss_x(x, n(1:10, 1:5), c(1, -3))  # ==> x[1:10, , -1:-5, drop = FALSE]
+
+}\if{html}{\out{</div>}}
+
+\bold{Simplified usage of \code{s}} \cr
+\cr
+\code{s} can also also be a list of length 1,
+or an atomic vector. \cr
+If \code{s} is a list of length 1,
+it is internally recycled to become the same length as \code{use}. \cr
+If \code{s} is an atomic vector,
+it is internally treated as \code{list(s)},
+and (as with the previous case) recycled to become the same length as \code{use}. \cr
+\cr
+Here are some examples for clarity,
+using an atomic array \code{x} of 3 dimensions,
+with \code{s} as atomic vector:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{
 # extract first 10 indices of every dimension:
 ss_x(x, 1:10)                    # ==> x[1:10, 1:10, 1:10, drop = FALSE]
 
 # remove first 10 indices of every dimension:
 ss_x(x, 1:10, -Inf)              # ==> x[-1:-10, -1:-10, -1:-10, drop = FALSE]
 
+# extract the first 10 columns:
+ss_x(x, 1:10, 2)                 # ==> x[ , 1:10, , drop = FALSE]
+
+# remove the first 10 columns:
+ss_x(x, 1:10, -2)                # ==> x[ , 1:10, , drop = FALSE]
+
 extract the first 10 rows, all columns, and the first 10 layers
 ss_x(x, 1:10, c(1, 3))           # ==> x[1:10, , 1:10, drop = FALSE]
 
-}\if{html}{\out{</div>}}
-
-To keep the syntax short,
-the user can use the \link{n} function instead of \code{list()} to specify \code{s}. \cr
-Here are examples where \code{s} is used as a list:
-
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{
-# extract first 10 rows, all columns, and first 5 layers:
-ss_x(x, n(1:10, 0L, 1:5))        # ==> x[1:10, , 1:5, drop = FALSE]
-
-# extract first 10 rows, extract all columns, and **remove** first 5 layers:
-ss_x(x, n(1:10, 1:5), c(1, -3))  # ==> x[1:10, , -1:-5, drop = FALSE]
+extract the first 10 rows, all columns, and *remove* first 10 layers
+ss_x(x, 1:10, c(1, -3))          # ==> x[1:10, , 1:10, drop = FALSE]
 
 }\if{html}{\out{</div>}}
 

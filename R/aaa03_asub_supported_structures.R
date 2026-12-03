@@ -13,8 +13,9 @@
 #'  Whether an object is a vector, array, or data.frame. \cr
 #'  Note that a matrix is simply an array with 2 dimensions.
 #'  * mutability: \cr
-#'  Base R's S3 classes (except Environments) are generally immutable: \cr
+#'  Base R's S3 classes (except Environments) are generally semi-immutable: \cr
 #'  Modifying the object will create a copy (called 'copy-on-modify'). \cr
+#'  Though 'R' is sometimes smart enough not to make a copy if it is not necessary. \cr
 #'  'asub also supports `data.tables` and \link{mutatomic} objects,
 #'  which are mutable: \cr
 #'  If desired, one can modify them without copy using
@@ -119,18 +120,17 @@
 #' \cr
 #' 
 #' 
-#' \bold{Derived Atomic Vector} \cr
-#' A special class of objects are the Derived Atomic Vector structures: \cr
-#' structures that are derived from atomic objects, but behave differently. \cr
-#' For example: \cr
-#' Factors, datetime, POSIXct and so on are derived from atomic vectors. \cr
-#' But they have attributes and special methods that make them behave differently. \cr
+#' \bold{Vectors that are not "Array-like"} \cr
+#' 'asub' was designed for array-like S3 objects and dat.frame-like S3 objects. \cr
+#' Objects like Factors (a vector representing categories or dummy-matrices),
+#' and various date-time objects,
+#' are not array-like. \cr
+#' However, in principle most functions from 'asub',
+#' except those performing \link[=asub_PassByReference]{pass-by-reference modification},
+#' should work on these special vectors also. \cr
 #' \cr
-#' 'asub' treats derived atomic classes as regular atomic vectors. \cr
-#' There are highly specialized packages to handle objects derived from atomic objects. \cr
+#' There are highly specialized packages to handle special atomic objects. \cr
 #' For example, the 'anytime' package to handle date-time objects. \cr
-#' \cr
-#' 'asub  does provide some more explicit support for factors. \cr
 #' \cr
 #' 
 #' 

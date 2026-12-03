@@ -128,7 +128,7 @@ f_out.1d <- function(x, s, d) {
 
 
 sb_test <- function(x, ...) {
-  rp <- ss_x.default(x, ...) * -1
+  rp <- ss_x(x, ...) * -1
   out <- x
   ss_mod(out, ..., rp = rp)
   return(out)
